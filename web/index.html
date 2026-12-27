@@ -163,7 +163,7 @@
   #chanBar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
   #chanBar .hint { margin: 0; font-size: 0.8rem; }
   #bounceBtn { min-height: 48px; min-width: 260px; font-size: 1rem; text-align: left; white-space: pre; touch-action: manipulation; }
-  #bankGrid { flex: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(9, minmax(52px, 1fr)); gap: 0.4rem; }
+  #bankGrid { flex: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(9, minmax(48px, 1fr)); gap: 0.4rem; }
   .slotBtn { display: flex; align-items: center; gap: 0.7rem; text-align: left; min-width: 0; padding: 0.2rem 0.8rem; border-radius: 8px; border-width: 2px; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
   .slotBtn .ch { color: var(--dim); font-size: 1.25rem; font-weight: 700; flex: none; width: 1.5em; }
   .slotBtn .tx { min-width: 0; flex: 1; }
@@ -184,7 +184,7 @@
 
   /* ---- Library tab ---- */
   #view-library { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(400px, 100%), 1fr)); gap: 1rem; align-items: start; margin-top: 0.4rem; }
-  #about { grid-column: 1 / -1; text-align: center; font-size: 0.85rem; color: var(--dim); padding: 0.4rem 0; }
+  #about { text-align: center; font-size: 0.8rem; color: var(--dim); padding-top: 0.6rem; }
   body[data-tab=channels] #logDrawer { display: none; }
   .card { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 0.7rem 1rem 0.9rem; min-width: 0; }
   .card h2 { font-size: 0.72rem; color: var(--accent); text-transform: uppercase; letter-spacing: 0.1em; margin: 0 0 0.5rem; font-weight: 600; }
@@ -332,16 +332,16 @@
     <div id="restoreList"></div>
     <input type="file" id="backupFile" accept=".syx" hidden>
   </section>
-  <footer id="about">
-    Free and unofficial; not affiliated with Line 6.
-    If it’s useful to you, you can <a href="https://ko-fi.com/xraystyle" target="_blank" rel="noopener noreferrer">buy me a coffee ☕</a>
-  </footer>
 </main>
 
 <details id="logDrawer">
   <summary><span class="cap">MIDI traffic</span><span id="logLast"></span></summary>
   <div id="log"></div>
 </details>
+<footer id="about">
+  Free and unofficial; not affiliated with Line 6.
+  If it’s useful to you, you can <a href="https://ko-fi.com/xraystyle" target="_blank" rel="noopener noreferrer">buy me a coffee ☕</a>
+</footer>
 <div id="toast" role="status" hidden></div>
 <dialog id="saveDlg" aria-labelledby="saveTitle">
   <h2 id="saveTitle"></h2>
