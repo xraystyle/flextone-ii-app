@@ -1,0 +1,42 @@
+{
+  "name": "AFD SLASH SIR#39",
+  "description": "Slash, Appetite for Destruction (1987). Kris Derrig '59 Les Paul replica (Seymour Duncan Alnico II Pros) into S.I.R. rental #36/#39 — a 100W Marshall Super Lead/1959T hot-rodded (Tim Caswell/Frank Levi mod) with an extra gain stage cannibalized from the tremolo circuit, plus added master volume. Marshall 4x12. Mostly dry; mids forward; less gain than people assume.",
+  "format": "cc-snapshot-v0",
+  "cc": {
+    "ampModel": 12,
+    "drive": 75,
+    "bass": 64,
+    "mid": 82,
+    "treble": 64,
+    "presence": 70,
+    "channelVolume": 92,
+    "brightSwitch": 0,
+    "distortionBoost": 0,
+    "volumeBoost": 0,
+    "presenceBump": 0,
+    "gateEnable": 0,
+    "cabinetType": 13,
+    "airLevel": 45,
+    "effectSelect": 10,
+    "effectTweak": 0,
+    "delayEnable": 0,
+    "reverbEnable": 127,
+    "reverbType": 127,
+    "reverbDecay": 45,
+    "reverbLevel": 23,
+    "wahEnable": 0,
+    "chorusEnable": 0
+  },
+  "mappingNotes": [
+    "Amp: Brit Hi Gain ('90 JCM-800) rather than Brit Classic ('68 Plexi) — the S.I.R. mod cascaded an extra preamp stage into a Super Lead, which is functionally what a JCM-800 is. Alternate recipe: Brit Classic (11) + distortionBoost on.",
+    "Cab: 4x12 '97 Marshall with Greenbacks (13) — classic Marshall 4x12 pairing.",
+    "Reverb: type Hall (the Flextone's 'room' flavor) at low level — plexis had no spring; the record has studio room, not surf.",
+    "Guitar side matters as much: neck-ish humbucker, tone rolled slightly, pick attack. The Alnico II Pro is a low-output PAF-style pickup — don't compensate with extra drive."
+  ],
+  "sources": [
+    "https://www.guitarworld.com/features/slash-appetite-reconstruction",
+    "https://guitar.com/features/artist-rigs/the-gear-used-by-slash-guns-n-roses-appetite-for-destruction/",
+    "https://tonymckenzie.com/afd100_history.htm",
+    "https://www.guitarchalk.com/appetite-for-destruction-guns-n-roses-amp-settings/"
+  ]
+}

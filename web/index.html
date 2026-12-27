@@ -1,0 +1,1974 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flextone II Control Panel</title>
+<link href="https://fonts.googleapis.com/css2?family=Michroma&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #17150f; --panel: #24211c; --panel2: #2c2822; --amp-face: #101010;
+    --text: #e8e2d5; --dim: #9a917f; --accent: #d4a24e; --accent2: #7fb069;
+    --border: #3a352c; --knob: #1c1c1c; --pointer: #f5f0e0; --err: #d46a5f;
+    --knob-bg: radial-gradient(circle at 35% 30%, #3a3a3a, #1c1c1c 60%, #000);
+    --knob-border: 2px solid #000; --ptr: #f5f0e0;
+    --face-label: #cfc8b8; --face-num: #b8b09c;
+  }
+  body, fieldset, .card, #ampPanel, #modelBar, button, select, input, #log, #logDrawer {
+    transition: background-color 0.45s ease, border-color 0.45s ease, color 0.45s ease;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 14px/1.5 -apple-system, "Segoe UI", sans-serif;
+    padding: 0 1.2rem 1.2rem; max-width: 1500px; margin-inline: auto;
+    min-height: 100dvh; display: flex; flex-direction: column;
+  }
+  a { color: var(--accent); } a:hover { color: #e8c27a; }
+  h1 { font-size: 0.95rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); margin: 0; white-space: nowrap; }
+  @media (max-width: 1300px) { h1 { display: none; } }
+
+  /* ---- Top bar ---- */
+  #topbar {
+    position: sticky; top: 0; z-index: 50; background: var(--bg);
+    display: flex; align-items: center; gap: 0.7rem 1.2rem; flex-wrap: wrap;
+    padding: 0.7rem 0; margin-bottom: 0.4rem; border-bottom: 1px solid var(--border);
+  }
+  #topbar button { min-height: 44px; padding-inline: 1rem; font-size: 0.9rem; touch-action: manipulation; }
+  #tabs { display: flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+  #tabs button { border: none; border-radius: 0; background: transparent; color: var(--dim); }
+  #tabs button:hover { color: var(--text); }
+  #tabs button[aria-selected=true] { background: var(--panel2); color: var(--accent); font-weight: 600; }
+  #now { flex: 1 1 200px; min-width: 0; display: flex; align-items: center; gap: 0.7rem; }
+  #now > div { min-width: 0; }
+  #nowSlot { font-size: 1.7rem; font-weight: 700; color: var(--accent2); min-width: 1.4em; }
+  #nowName { font: 1rem/1.3 ui-monospace, monospace; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #nowState { font-size: 0.75rem; line-height: 1.3; min-height: 1.3em; color: var(--dim); white-space: nowrap; }
+  #nowState.edited, #nowState.pending { color: var(--accent); }
+  #nowState.unsynced { color: var(--err); }
+  #actions { display: flex; gap: 0.4rem; }
+  #conn { position: relative; font-size: 0.8rem; color: var(--dim); }
+  #conn summary { cursor: pointer; list-style: none; min-height: 44px; display: flex; align-items: center; gap: 0.45rem; }
+  #conn summary::-webkit-details-marker { display: none; }
+  #conn summary::before { content: ''; width: 9px; height: 9px; border-radius: 50%; background: var(--dim); }
+  #conn.ok summary::before { background: var(--accent2); }
+  #conn.err summary::before { background: var(--err); }
+  #connBox {
+    position: absolute; right: 0; top: 100%; width: 280px; background: var(--panel); color: var(--text);
+    border: 1px solid var(--border); border-radius: 8px; padding: 0.8rem; box-shadow: 0 6px 20px rgba(0,0,0,0.6);
+  }
+  #connBox label { display: flex; justify-content: space-between; align-items: center; margin-top: 0.6rem; }
+  #connBox select { width: 60%; }
+  #toast {
+    position: fixed; z-index: 900; left: 50%; bottom: 1.2rem; transform: translateX(-50%);
+    width: max-content; max-width: min(620px, calc(100vw - 2rem)); padding: 0.7rem 1.1rem; border-radius: 8px; cursor: pointer;
+    background: #0c0b08; color: #e8e2d5; border: 1px solid var(--border); box-shadow: 0 6px 20px rgba(0,0,0,0.6);
+  }
+  #toast.ok { border-color: var(--accent2); } #toast.err { border-color: var(--err); }
+
+  select, input[type=number], input[type=text] {
+    background: var(--panel2); color: var(--text); border: 1px solid var(--border);
+    border-radius: 4px; padding: 0.25rem 0.3rem; font: inherit; font-size: 0.8rem;
+  }
+  select { appearance: none; -webkit-appearance: none; padding-right: 1.4em;
+    background-image: linear-gradient(45deg, transparent 50%, var(--dim) 50%), linear-gradient(135deg, var(--dim) 50%, transparent 50%);
+    background-position: calc(100% - 0.85em) 55%, calc(100% - 0.55em) 55%;
+    background-size: 0.3em 0.3em, 0.3em 0.3em; background-repeat: no-repeat;
+    text-overflow: ellipsis; white-space: nowrap; overflow: hidden;
+  }
+  input[type=number] { width: 3.6em; text-align: center; -moz-appearance: textfield; }
+  input[type=number]::-webkit-inner-spin-button { -webkit-appearance: none; }
+
+  /* ---- Amp panel replica ---- */
+  #ampPanel {
+    background: linear-gradient(180deg, #1b1b1b, var(--amp-face) 30%, #0a0a0a);
+    border: 1px solid #000; border-top-color: #444; border-radius: 10px;
+    padding: 1rem 1.2rem 0.9rem; display: flex; flex-wrap: wrap; gap: 1rem 1.3rem;
+    align-items: flex-end; justify-content: center;
+    box-shadow: 0 4px 18px rgba(0,0,0,0.5), inset 0 1px 0 #333;
+  }
+  #ampLogo { align-self: center; white-space: nowrap; font: 700 13px 'Arial Narrow', sans-serif; color: #c8c2b2; letter-spacing: 0.14em; }
+  #panelCaption { text-align: center; font-size: 0.66rem; color: var(--dim); margin: 0.35rem 0 1rem; }
+  #faceJewel { display: none; align-self: center; flex: none; }
+  .grilleStrip { display: none; height: 22px; border-radius: 4px; margin: 6px 0; }
+  .knobUnit { display: flex; flex-direction: column; align-items: center; gap: 0.3rem; width: 84px; }
+  .knobUnit .lbl { font-size: 0.6rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--face-label); text-align: center; height: 2em; display: flex; align-items: flex-end; }
+  .dial { position: relative; width: 84px; height: 84px; display: flex; align-items: center; justify-content: center; }
+  .dial .num {
+    position: absolute; left: 50%; top: 50%; width: 2em; margin: -0.75em 0 0 -1em;
+    text-align: center; font-size: 7px; line-height: 1.5em; color: var(--face-num); pointer-events: none;
+    font-family: -apple-system, "Segoe UI", sans-serif;
+  }
+  .knob {
+    width: 54px; height: 54px; border-radius: 50%; cursor: ns-resize; touch-action: none;
+    background: var(--knob-bg);
+    border: var(--knob-border); box-shadow: 0 3px 6px rgba(0,0,0,0.6), inset 0 1px 1px rgba(255,255,255,0.22);
+    position: relative; user-select: none;
+  }
+  .knob .ptr {
+    position: absolute; left: 50%; top: 50%; width: 3px; height: 24px;
+    background: var(--ptr); border-radius: 2px;
+    transform-origin: 50% 0%; transform: translate(-50%, 0) rotate(0deg);
+    box-shadow: 0 0 2px #000;
+  }
+  .selUnit { display: flex; flex-direction: column; align-items: center; gap: 0.3rem; }
+  .selUnit .lbl { font-size: 0.6rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--face-label); }
+  .selUnit select { max-width: 260px; }
+  #editBar { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 0.4rem 0 0.6rem; }
+  #modelBar { flex: 1 1 420px; min-width: 0; }
+  #modelBar, #nameBar {
+    display: flex; align-items: center; gap: 0.7rem;
+    background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 0.5rem 0.9rem;
+  }
+  #nameBar input { width: 18ch; font-family: ui-monospace, monospace; padding: 0.35rem; }
+  #modelBar .lbl, #nameBar .lbl { font-size: 0.65rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); white-space: nowrap; }
+  #modelBar select { flex: 1; min-width: 0; max-width: none; padding: 0.35rem; }
+  #fxCol { display: flex; flex-direction: column; gap: 0.45rem; align-items: center; }
+  #fxCol .fxDiv { width: 100%; border-top: 1px solid #333; margin: 0.15rem 0 0.05rem; }
+  #fxCol .grpLbl { font-size: 0.55rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--face-label); opacity: 0.75; }
+  #fxCol .brow { display: flex; gap: 0.35rem; }
+  button {
+    background: var(--panel2); color: var(--text); border: 1px solid var(--border);
+    border-radius: 5px; padding: 0.3rem 0.7rem; cursor: pointer; font-size: 0.78rem;
+  }
+  button:hover { border-color: var(--accent); }
+  button:disabled { opacity: 0.45; cursor: default; }
+  button:disabled:hover { border-color: var(--border); }
+  button.on { background: var(--accent); color: #17150f; border-color: var(--accent); font-weight: 600; }
+  button.chan { min-width: 2.1em; }
+  button.chan.active { background: var(--accent2); color: #17150f; border-color: var(--accent2); }
+  button.tapBtn { border-color: #6b2222; }
+  button.primary { background: var(--accent); color: #17150f; border-color: var(--accent); font-weight: 600; }
+  button.primary:hover { border-color: var(--pointer); }
+
+  /* ---- Amp tab ---- */
+  #panels { columns: 4 310px; column-gap: 1rem; }
+  #panels fieldset { break-inside: avoid; margin-bottom: 1rem; }
+  fieldset { border: 1px solid var(--border); border-radius: 8px; background: var(--panel); margin: 0; padding: 0.7rem 1rem 0.9rem; min-width: 0; }
+  legend { color: var(--accent); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.1em; padding: 0 0.4rem; }
+  .row { display: flex; align-items: center; gap: 0.6rem; margin: 0.32rem 0; min-width: 0; }
+  .row label { flex: 0 0 128px; font-size: 0.78rem; color: var(--dim); }
+  .row input[type=range] { flex: 1 1 0; min-width: 0; accent-color: var(--accent); }
+  .row input[type=number] { flex: none; }
+  .row select { flex: 1 1 0; min-width: 0; }
+  .row.tight label { flex: 0 0 auto; }
+  .info {
+    width: 1.5em; height: 1.5em; padding: 0; margin-left: 0.5em; border-radius: 50%; line-height: 1;
+    font: italic 700 0.7rem Georgia, serif; color: var(--dim); text-transform: none; letter-spacing: 0;
+  }
+
+  /* ---- Channels tab ---- */
+  #view-channels { flex: 1; display: flex; flex-direction: column; gap: 0.6rem; }
+  #chanBar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+  #chanBar .hint { margin: 0; font-size: 0.8rem; }
+  #bounceBtn { min-height: 48px; min-width: 260px; font-size: 1rem; text-align: left; white-space: pre; touch-action: manipulation; }
+  #bankGrid { flex: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(9, minmax(52px, 1fr)); gap: 0.4rem; }
+  .slotBtn { display: flex; align-items: center; gap: 0.7rem; text-align: left; min-width: 0; padding: 0.2rem 0.8rem; border-radius: 8px; border-width: 2px; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+  .slotBtn .ch { color: var(--dim); font-size: 1.25rem; font-weight: 700; flex: none; width: 1.5em; }
+  .slotBtn .tx { min-width: 0; flex: 1; }
+  .slotBtn .nm, .slotBtn .sub { display: block; white-space: pre; overflow: hidden; text-overflow: ellipsis; }
+  .slotBtn .nm { font: 600 1.05rem/1.3 ui-monospace, monospace; }
+  .slotBtn .nm.blank { color: var(--dim); font-style: italic; font-weight: 400; }
+  .slotBtn .sub { font-size: 0.75rem; line-height: 1.3; color: var(--dim); }
+  .slotBtn.active { border-color: var(--accent2); background: var(--accent2); }
+  .slotBtn.active * { color: #10140c !important; }
+  @media (max-width: 860px) { .slotBtn { padding-inline: 0.45rem; gap: 0.3rem; } .slotBtn .nm { font-size: 0.85rem; } .slotBtn .ch { font-size: 1rem; } }
+  .hint { font-size: 0.7rem; color: var(--dim); margin-top: 0.4rem; }
+  .mchip { font-size: 0.55rem; color: var(--accent); border: 1px solid rgba(212,162,78,0.5); border-radius: 3px; padding: 0 3px; margin-left: 5px; letter-spacing: 0.05em; vertical-align: 1px; }
+
+  /* ---- Context-aware disabling ---- */
+  .inert { opacity: 0.38; }
+  .inert .knob { cursor: default; }
+  .inert input[type=range], .inert input[type=number], .inert select, .inert button { pointer-events: none; }
+
+  /* ---- Library tab ---- */
+  #view-library { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(400px, 100%), 1fr)); gap: 1rem; align-items: start; margin-top: 0.4rem; }
+  #about { grid-column: 1 / -1; text-align: center; font-size: 0.85rem; color: var(--dim); padding: 0.4rem 0; }
+  body[data-tab=channels] #logDrawer { display: none; }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 0.7rem 1rem 0.9rem; min-width: 0; }
+  .card h2 { font-size: 0.72rem; color: var(--accent); text-transform: uppercase; letter-spacing: 0.1em; margin: 0 0 0.5rem; font-weight: 600; }
+  .brow2 { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.4rem 0; }
+  .lpatch { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; padding: 0.5rem 0.2rem; border-bottom: 1px solid rgba(58,53,44,0.6); }
+  .lpatch:last-child { border-bottom: none; }
+  .lpatch .t { flex: 1 1 150px; min-width: 0; overflow: hidden; }
+  .lpatch .t .n { font-size: 0.95rem; color: var(--text); overflow-wrap: anywhere; }
+  .lpatch .t .m { font-size: 0.75rem; color: var(--dim); }
+  .lpatch button, .card .brow2 button { min-height: 40px; font-size: 0.85rem; flex: none; }
+  .card .subhead { margin-top: 1.2rem; }
+  button.danger { border-color: var(--err); color: var(--err); }
+  dialog { background: var(--panel); color: var(--text); border: 1px solid var(--border); border-radius: 10px; max-width: 420px; padding: 1.2rem; }
+  dialog::backdrop { background: rgba(0,0,0,0.6); }
+  dialog h2 { margin: 0; font-size: 1.05rem; }
+  dialog .brow2 { justify-content: flex-end; margin: 0.8rem 0 0; }
+  dialog .brow2 button { min-height: 44px; padding-inline: 1rem; font-size: 0.9rem; }
+  #saveDlg { width: min(820px, calc(100vw - 2rem)); max-width: none; }
+  .saveName { display: flex; align-items: center; gap: 0.6rem; margin: 0.8rem 0; font-size: 0.85rem; }
+  .saveName input { width: 20ch; font: 1rem ui-monospace, monospace; padding: 0.45rem; }
+  #saveGrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.3rem; }
+  #saveGrid button { min-height: 44px; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; touch-action: manipulation; }
+  #saveGrid button b { display: inline-block; width: 2em; color: var(--dim); }
+  #saveGrid button.sel { border-color: var(--accent); background: var(--accent); color: #17150f; }
+  #saveGrid button.sel b { color: inherit; }
+  #saveWhat { margin: 0.8rem 0 0; min-height: 1.5em; }
+  #toast button { margin-left: 0.8rem; min-height: 36px; }
+  .counter { font-size: 0.68rem; color: var(--dim); font-family: ui-monospace, monospace; }
+  .statusline { display: none; font-size: 0.74rem; margin: 0.35rem 0 0.1rem; padding-left: 1em; position: relative; }
+  .statusline::before { content: '●'; position: absolute; left: 0; font-size: 0.6em; top: 0.35em; }
+  .statusline.busy { display: block; color: var(--dim); }
+  .statusline.busy::before { animation: pulse 1s infinite; }
+  .statusline.ok { display: block; color: var(--accent2); }
+  .statusline.err { display: block; color: var(--err); }
+  @keyframes pulse { 50% { opacity: 0.2; } }
+
+  /* ---- Tooltip ---- */
+  #tooltip {
+    position: fixed; z-index: 1000; max-width: 300px; display: none; pointer-events: none;
+    background: #0c0b08; border: 1px solid var(--border); border-radius: 6px;
+    padding: 0.55rem 0.7rem; font-size: 0.74rem; line-height: 1.45; color: var(--text);
+    box-shadow: 0 6px 20px rgba(0,0,0,0.6);
+  }
+  #tooltip .tl { font-weight: 600; color: var(--accent); display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  #tooltip .badge { font-size: 0.6rem; border: 1px solid var(--accent2); color: var(--accent2); border-radius: 3px; padding: 0 4px; font-weight: normal; }
+  #tooltip p { margin: 0.25rem 0 0; }
+  #tooltip .meta { color: var(--dim); font-size: 0.68rem; margin-top: 0.3rem; font-family: ui-monospace, monospace; }
+  #tooltip .why { color: var(--err); margin-top: 0.3rem; }
+
+  /* ---- Log drawer ---- */
+  #logDrawer { margin-top: 1rem; border: 1px solid var(--border); border-radius: 6px; background: #12100d; }
+  #logDrawer summary { cursor: pointer; padding: 0.4rem 0.8rem; font-size: 0.72rem; color: var(--dim); display: flex; justify-content: space-between; gap: 1rem; list-style: none; }
+  #logDrawer summary::-webkit-details-marker { display: none; }
+  #logDrawer summary .cap::before { content: '▸ '; }
+  #logDrawer[open] summary .cap::before { content: '▾ '; }
+  #logLast { font-family: ui-monospace, monospace; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 65%; }
+  #log {
+    font: 11px/1.5 ui-monospace, monospace; border-top: 1px solid var(--border);
+    padding: 0.5rem 0.7rem; height: 160px; overflow-y: auto;
+    white-space: pre; color: var(--dim);
+  }
+  #log .out { color: var(--accent); } #log .in { color: var(--accent2); }
+</style>
+</head>
+<body>
+<header id="topbar">
+  <h1>Flextone II</h1>
+  <nav id="tabs" role="tablist">
+    <button role="tab" id="tab-amp" aria-controls="view-amp">Amp</button>
+    <button role="tab" id="tab-channels" aria-controls="view-channels">Channels</button>
+    <button role="tab" id="tab-library" aria-controls="view-library">Library</button>
+  </nav>
+  <div id="now">
+    <span id="nowSlot">–</span>
+    <div><div id="nowName"></div><div id="nowState"></div></div>
+  </div>
+  <div id="actions">
+    <button id="muteBtn" data-tipkey="mute">Mute/Tune</button>
+    <button id="tapBtn" class="tapBtn" data-tipkey="tapTempo">Tap</button>
+    <button id="readAmp" data-tipkey="loadAmp">Load</button>
+    <button id="sendPanel" data-tipkey="sendAmp">Send</button>
+    <button id="saveChan" data-tipkey="saveChan">Save to channel…</button>
+  </div>
+  <details id="conn">
+    <summary><span id="connLabel">Connecting…</span></summary>
+    <div id="connBox">
+      <div id="status">Asking the browser for MIDI access…</div>
+      <label>MIDI out <select id="midiOut"></select></label>
+      <label>MIDI in <select id="midiIn"></select></label>
+    </div>
+  </details>
+</header>
+
+<main id="view-amp" role="tabpanel" aria-labelledby="tab-amp">
+  <div id="editBar">
+    <div id="modelBar"></div>
+    <div id="nameBar" data-tipkey="patchName">
+      <label class="lbl" for="patchName">Patch name</label>
+      <input type="text" id="patchName" maxlength="16" autocomplete="off" spellcheck="false">
+      <span class="counter" id="nameCount">0/16</span>
+    </div>
+  </div>
+  <div id="grilleTop" class="grilleStrip"></div>
+  <div id="ampPanel"></div>
+  <div id="grilleBottom" class="grilleStrip"></div>
+  <div id="panelCaption">Dials read 0–11. The box under each knob is the raw MIDI value, 0–127.</div>
+  <div id="panels"></div>
+</main>
+
+<main id="view-channels" role="tabpanel" aria-labelledby="tab-channels" hidden>
+  <div id="chanBar">
+    <button id="bounceBtn">↩ Previous channel</button>
+    <span class="hint">Switching channels discards unsaved tweaks.</span>
+  </div>
+  <div id="bankGrid"></div>
+</main>
+
+<main id="view-library" role="tabpanel" aria-labelledby="tab-library" hidden>
+  <section class="card">
+    <h2>My patches<button class="info" type="button" aria-label="More information" data-tipkey="secLibrary">i</button></h2>
+    <div class="brow2">
+      <button id="saveUserPatch">Keep a copy in this browser</button>
+      <button id="importPatch">Import…</button>
+      <button id="exportPatch">Export current</button>
+    </div>
+    <div class="hint">Stored in this browser, not on the amp. Export anything you can’t afford to lose.</div>
+    <div id="userPatches"></div>
+    <input type="file" id="importFile" accept=".json,application/json" hidden>
+  </section>
+  <section class="card">
+    <h2>Included patches<button class="info" type="button" aria-label="More information" data-tipkey="secLibrary">i</button></h2>
+    <div id="repoPatches"><div class="hint">Loading patch list…</div></div>
+  </section>
+  <section class="card">
+    <h2>Backup<button class="info" type="button" aria-label="More information" data-tipkey="secBackup">i</button></h2>
+    <div class="brow2">
+      <button id="backupAll" class="primary">Back up all 36 patches</button>
+      <button id="dumpEdit">Current sound only</button>
+    </div>
+    <div class="statusline" id="backupStatus"></div>
+    <div class="hint" id="lastBackup"></div>
+    <h2 class="subhead">Restore<button class="info" type="button" aria-label="More information" data-tipkey="secRestore">i</button></h2>
+    <div class="brow2"><button id="openBackup">Open a backup file…</button><button id="undoRestore" hidden></button></div>
+    <div class="statusline" id="restoreStatus"></div>
+    <div id="restoreList"></div>
+    <input type="file" id="backupFile" accept=".syx" hidden>
+  </section>
+  <footer id="about">
+    Free and unofficial; not affiliated with Line 6.
+    If it’s useful to you, you can <a href="https://ko-fi.com/xraystyle" target="_blank" rel="noopener noreferrer">buy me a coffee ☕</a>
+  </footer>
+</main>
+
+<details id="logDrawer">
+  <summary><span class="cap">MIDI traffic</span><span id="logLast"></span></summary>
+  <div id="log"></div>
+</details>
+<div id="toast" role="status" hidden></div>
+<dialog id="saveDlg" aria-labelledby="saveTitle">
+  <h2 id="saveTitle"></h2>
+  <label class="saveName">Name <input type="text" id="saveName" maxlength="16" autocomplete="off" spellcheck="false"></label>
+  <div id="saveGrid"></div>
+  <p id="saveWhat"></p>
+  <div class="hint" id="saveNoBackup">You haven’t made a full backup from this browser yet. Library → Back up all 36 patches takes a few seconds.</div>
+  <div class="brow2">
+    <button id="saveCancel">Cancel</button>
+    <button id="saveGo" class="primary">Save</button>
+  </div>
+</dialog>
+<dialog id="confirmDlg" aria-labelledby="confirmTitle">
+  <h2 id="confirmTitle"></h2>
+  <p id="confirmText"></p>
+  <form method="dialog" class="brow2">
+    <button value="no" autofocus>Cancel</button>
+    <button value="yes" class="danger" id="confirmYes"></button>
+  </form>
+</dialog>
+<div id="tooltip"></div>
+
+<script>
+const $ = (s) => document.querySelector(s);
+let midiOut = null, midiIn = null, MAP = null, sysexOK = false;
+const controls = {};   // paramKey -> {update(v), get()} — update() NEVER sends MIDI
+const ccIndex = {};    // cc number -> paramKey
+const inertEls = {};   // paramKey -> wrapper element for graying out
+const inertWhy = {};   // paramKey -> reason string when inactive
+
+// ---------- MIDI plumbing ----------
+function log(dir, text) {
+  const el = document.createElement('div');
+  el.className = dir;
+  el.textContent = `${dir === 'out' ? '→' : '←'} ${text}`;
+  $('#log').appendChild(el);
+  while ($('#log').childElementCount > 300) $('#log').firstChild.remove();
+  $('#log').scrollTop = 1e9;
+  $('#logLast').textContent = el.textContent;
+}
+function sendCC(cc, val, label) {
+  if (midiOut) midiOut.send([0xB0, cc, val]);
+  log('out', `CC ${cc} = ${val}  (${label || ''})`);
+  if (TRIGGERS.has(ccIndex[cc])) scheduleRefresh();
+  noteEdit(cc);
+}
+function sendPC(prog, label) {
+  if (midiOut) midiOut.send([0xC0, prog]);
+  log('out', `Program Change ${prog}  (${label})`);
+}
+
+function setConn(kind, label, text) {
+  $('#conn').className = kind;
+  $('#connLabel').textContent = label;
+  $('#status').textContent = text;
+  if (kind === 'err') $('#conn').open = true;
+}
+async function initMIDI() {
+  if (!navigator.requestMIDIAccess) {
+    setConn('err', 'Unavailable', 'This browser can\u2019t talk to MIDI devices. Use Chrome or Edge on a computer, over https or http://localhost.');
+    return;
+  }
+  try {
+    let access;
+    try {
+      access = await navigator.requestMIDIAccess({ sysex: true });
+      sysexOK = true;
+    } catch {
+      access = await navigator.requestMIDIAccess({ sysex: false });
+      log('in', 'Sysex permission denied — CC control works, reading patches and backup do not.');
+    }
+    let connId = null;
+    const connect = () => {
+      midiOut = access.outputs.get($('#midiOut').value) || null;
+      midiIn = access.inputs.get($('#midiIn').value) || null;
+      access.inputs.forEach((i) => i.onmidimessage = null);
+      if (midiIn) midiIn.onmidimessage = onMIDIMessage;
+      const id = midiOut && midiIn ? `${midiOut.id}|${midiIn.id}` : null;
+      if (id === connId) return;
+      connId = id;
+      storedFresh = false;
+      setMuted(false);
+      selSeq++;                      // anything in flight belongs to the old connection
+      setState('unsynced');
+      if (id && sysexOK) setTimeout(() => { if (connId === id) syncFromAmp(true); }, 400);
+    };
+    const fill = (sel, ports) => {   // rebuild the list but keep the user's choice
+      const cur = sel.value;
+      sel.replaceChildren(...(ports.length ? ports.map((p) => new Option(p.name, p.id)) : [new Option('none', '')]));
+      if (ports.some((p) => p.id === cur)) sel.value = cur;
+    };
+    const refresh = () => {
+      const outs = [...access.outputs.values()], ins = [...access.inputs.values()];
+      fill($('#midiOut'), outs);
+      fill($('#midiIn'), ins);
+      connect();
+      if (!outs.length || !ins.length) setConn('err', 'No MIDI', 'No MIDI interface found. Plug it in and it will be picked up automatically.');
+      else if (!sysexOK) setConn('err', 'Limited', 'Sysex permission was denied. Knobs and channel switching work; patch names, loading, sending and backup do not. Allow MIDI for this site and reload.');
+      else setConn('ok', 'MIDI ready', 'Interface found. Knob moves on the amp are mirrored here.');
+    };
+    $('#midiOut').onchange = $('#midiIn').onchange = connect;
+    access.onstatechange = refresh;
+    refresh();
+  } catch (e) {
+    setConn('err', 'Blocked', `MIDI access denied: ${e.message}`);
+  }
+}
+
+let ownPC = { prog: -1, at: 0 };
+function onMIDIMessage(msg) {
+  const [st, d1, d2] = msg.data;
+  if ((st & 0xF0) === 0xB0) {
+    const key = ccIndex[d1];
+    log('in', `CC ${d1} = ${d2}${key ? `  (${MAP.cc[key].label})` : ''}`);
+    if (key && controls[key]) controls[key].update(d2);
+    noteEdit(d1);
+  } else if ((st & 0xF0) === 0xC0) {
+    log('in', `Program Change ${d1}`);
+    if (d1 === ownPC.prog && performance.now() - ownPC.at < 1000) return;  // echo of ours
+    if (d1 === 37) { muteKnown = true; setMuted(true); renderNow(); }
+    else if (d1 <= 36) onProgram(d1);
+  } else if (st === 0xF0) {
+    handleSysex(msg.data);
+  }
+}
+
+// ---------- Sysex backup ----------
+// Header F0 00 01 0C 01: Line 6, POD product ID. Opcode 00 = request, 01 = dump.
+// Dump types: 00 program, 01 edit buffer, 02 all programs. Data is nibblized
+// (high nibble, low nibble, each in a 7-bit byte): 71 patch bytes → 142 wire
+// bytes (hardware sends no padding; tolerate padded 144/72-stride layouts too).
+const SYX_HEADER = [0xF0, 0x00, 0x01, 0x0C, 0x01];
+const DUMP_KINDS = { 0: 'program dump', 1: 'edit buffer dump', 2: 'all-programs dump' };
+let sysexWaiter = null;
+
+function handleSysex(data) {
+  const isLine6 = data.length > 6 && data[1] === 0x00 && data[2] === 0x01 && data[3] === 0x0C && data[4] === 0x01;
+  const kind = isLine6 && data[5] === 0x01 ? DUMP_KINDS[data[6]] : null;
+  if (data[1] === 0x7E && data[3] === 0x06 && data[4] === 0x02 && pingReply) { pingReply(true); return; }
+  log('in', `Sysex ${data.length} bytes${kind ? `  (${kind})` : ''}`);
+  if (sysexWaiter && kind === sysexWaiter.kind) {
+    clearTimeout(sysexWaiter.timer);
+    const { resolve } = sysexWaiter;
+    sysexWaiter = null;
+    resolve(new Uint8Array(data));
+  }
+}
+// The amp answers one request at a time, so requests queue. `wanted` is checked
+// when a request reaches the front: superseded ones are dropped unsent.
+let dumpQueue = Promise.resolve();
+function requestDump(kind, timeoutMs, wanted, probe) {
+  const run = async () => {
+    if (wanted && !wanted()) throw new Error('superseded');
+    try {
+      const d = await requestDumpNow(kind, timeoutMs, probe);
+      setMuted(false);               // it only answers when it isn't tuning
+      return d;
+    } catch (e) {
+      if (!e.timeout || probe) throw e;
+      if (!await pingAmp()) throw new Error('the amp isn\u2019t responding. Check that it\u2019s on and both MIDI cables are connected');
+      setMuted(true);
+      throw new Error('the amp is connected but ignoring requests, which is what it does when muted');
+    }
+  };
+  const p = dumpQueue.then(run);
+  dumpQueue = p.catch(() => {});
+  return p;
+}
+const patchOf = (dump) => denibblize(dump.subarray(8, dump.length - 1)).slice(0, 71);
+// Mute is the amp's tuner mode (program change 37); there is no tuner display
+// without the Floor Board. In it the amp ignores dump requests but still answers a Universal
+// Device Inquiry (hardware, 2026-12-27). That tells tuning from unplugged.
+let pingReply = null;
+function pingAmp() {
+  return new Promise((resolve) => {
+    const done = (ok) => { clearTimeout(timer); pingReply = null; resolve(ok); };
+    const timer = setTimeout(() => done(false), 1000);
+    pingReply = done;
+    if (!midiOut) { done(false); return; }
+    midiOut.send([0xF0, 0x7E, 0x7F, 0x06, 0x01, 0xF7]);
+    log('out', 'Device inquiry');
+  });
+}
+function requestDumpNow(kind, timeoutMs, probe) {
+  return new Promise((resolve, reject) => {
+    if (!midiOut) return reject(new Error('no MIDI output selected'));
+    if (!sysexOK) return reject(new Error('sysex permission denied — reload and allow MIDI with sysex'));
+    sysexWaiter = {
+      kind, resolve,
+      timer: setTimeout(() => { sysexWaiter = null; reject(Object.assign(new Error('timed out'), { timeout: true })); }, timeoutMs),
+    };
+    const type = kind === 'edit buffer dump' ? 0x01 : 0x02;
+    midiOut.send([...SYX_HEADER, 0x00, type, 0xF7]);
+    if (!probe) log('out', `Sysex dump request  (${kind})`);
+  });
+}
+function denibblize(nib) {
+  const out = new Uint8Array(Math.floor(nib.length / 2));
+  for (let i = 0; i < out.length; i++) out[i] = ((nib[2 * i] & 0x0F) << 4) | (nib[2 * i + 1] & 0x0F);
+  return out;
+}
+function saveBlob(bytes, filename) {
+  const url = URL.createObjectURL(new Blob([bytes], { type: 'application/octet-stream' }));
+  const a = document.createElement('a');
+  a.href = url; a.download = filename; a.click();
+  URL.revokeObjectURL(url);
+}
+// Decode a 71-byte patch and mirror it into the UI (display only, no CCs sent).
+// Panel bytes are mostly 6-bit (0–63) — scaled up to the CC 0–127 range the
+// widgets speak. FX-union words (bytes 48–54) use internal units; formulas
+// hardware-verified 2026-07-17.
+const SWITCH_KEYS = ['distortionBoost', 'volumeBoost', 'presenceBump', 'delayEnable',
+  'chorusEnable', 'reverbEnable', 'gateEnable', 'brightSwitch'];
+function applyPatch(patch) {
+  const u = (key, v) => controls[key] && controls[key].update(v);
+  const s63 = (b) => Math.round(Math.min(63, b) * 127 / 63);
+  SWITCH_KEYS.forEach((k, i) => u(k, patch[i] ? 127 : 0));
+  u('ampModel', patch[8]);
+  u('drive', s63(patch[9]));  u('drive2', s63(patch[10]));
+  u('bass', s63(patch[11]));  u('mid', s63(patch[12]));  u('treble', s63(patch[13]));
+  u('presence', s63(patch[14]));  u('channelVolume', s63(patch[15]));
+  u('gateThreshold', Math.round(Math.min(96, patch[16]) * 127 / 96));
+  u('gateDecay', s63(patch[17]));
+  u('wahPosition', patch[18]);  u('wahBottomFreq', patch[19]);  u('wahTopFreq', patch[20]);
+  u('volumePedal', patch[22]);  u('volumePedalMin', patch[23]);
+  u('volumePedalPosition', patch[24] ? 127 : 0);
+  const samples = ((patch[26] << 24) | (patch[27] << 16) | (patch[28] << 8) | patch[29]) & 0x1FFFF;
+  u('delayTime', Math.round(samples / 31.2));
+  u('delayFeedback', s63(patch[34]));  u('delayLevel', s63(patch[36]));
+  u('reverbType', patch[38] ? 127 : 0);
+  u('reverbDecay', s63(patch[39]));  u('reverbTone', s63(patch[40]));
+  u('reverbDiffusion', s63(patch[41]));  u('reverbDensity', s63(patch[42]));
+  u('reverbLevel', s63(patch[43]));
+  u('cabinetType', patch[44]);  u('airLevel', s63(patch[45]));
+  u('effectSelect', patch[46]);  u('effectTweak', s63(patch[47]));
+  // FX union bytes 48–54 — layout depends on effect select. Words are
+  // big-endian; units and formulas hardware-verified 2026-07-17.
+  const fx = patch[46];
+  const word = (hi) => (patch[hi] << 8) | patch[hi + 1];
+  const c127 = (v) => Math.max(0, Math.min(127, Math.round(v)));
+  if ([0, 1, 3, 4, 8, 12, 13, 15].includes(fx)) {          // chorus / flanger
+    u('chorusSpeed', c127(word(48) / 50));                 // ms period, CC×50, floor 200
+    u('chorusDepth', c127(word(50) * 104 / 256));          // samples @31.2kHz, CC×256/104
+    u('chorusFeedback', patch[52]);                        // raw CC byte
+    u('chorusPreDelay', c127(word(53) * 42 / 256));        // samples, CC×256/42, floor 1
+  } else if (fx === 2) {                                   // rotary
+    u('rotaryCurrentSpeed', patch[48] ? 127 : 0);
+    u('rotaryFastSpeed', c127((word(49) - 100) / 22));     // ms, CC×22+100
+    u('rotarySlowSpeed', c127((word(51) - 100) / 22));
+  } else if (fx === 5 || fx === 9) {                       // tremolo
+    u('tremoloSpeed', c127(word(48) / 25));                // ms period, CC×25, floor 150
+    u('tremoloDepth', patch[50]);                          // raw CC byte
+  } else if (fx === 14) {                                  // delay / swell
+    u('volumeSwellRamp', Math.min(127, patch[48] * 2));    // 0–63, CC/2
+  } else if (fx === 7 || fx === 11) {                      // compressor
+    u('compressionRatio', [10, 33, 55, 77, 99, 120][Math.min(5, patch[48])]);
+  }
+  scheduleRefresh();
+  return [...patch.subarray(55, 71)]
+    .map((c) => (c >= 32 && c < 127) ? String.fromCharCode(c) : ' ').join('').trimEnd();
+}
+
+// Encode the current UI state into a 71-byte patch. `base` is a fresh
+// edit-buffer dump used as the template so don't-care bytes (21, 25, 30–33,
+// 35, 37…) keep whatever the amp had — the spec's dump-then-edit rule.
+// Conversions mirror the amp's integer math (floor), hardware-verified.
+function encodePatch(base, g = (key) => controls[key].get(), name = $('#patchName').value) {
+  const patch = Uint8Array.from(base);
+  const b63 = (v) => Math.round(Math.min(127, v) * 63 / 127);
+  const setWord = (hi, v) => { patch[hi] = (v >> 8) & 0xFF; patch[hi + 1] = v & 0xFF; };
+  SWITCH_KEYS.forEach((k, i) => patch[i] = g(k) >= 64 ? 1 : 0);
+  patch[8] = g('ampModel');
+  patch[9] = b63(g('drive'));  patch[10] = b63(g('drive2'));
+  patch[11] = b63(g('bass'));  patch[12] = b63(g('mid'));  patch[13] = b63(g('treble'));
+  patch[14] = b63(g('presence'));  patch[15] = b63(g('channelVolume'));
+  patch[16] = Math.round(g('gateThreshold') * 96 / 127);
+  patch[17] = b63(g('gateDecay'));
+  patch[18] = g('wahPosition');  patch[19] = g('wahBottomFreq');  patch[20] = g('wahTopFreq');
+  patch[22] = g('volumePedal');  patch[23] = g('volumePedalMin');
+  patch[24] = g('volumePedalPosition') >= 64 ? 1 : 0;
+  const samples = Math.max(1, Math.min(0x1FFFF, Math.round(g('delayTime') * 31.2)));  // the amp's edit buffer floors at 1
+  patch[26] = 0;  patch[27] = (samples >> 16) & 0xFF;
+  patch[28] = (samples >> 8) & 0xFF;  patch[29] = samples & 0xFF;
+  patch[34] = b63(g('delayFeedback'));  patch[36] = b63(g('delayLevel'));
+  patch[38] = g('reverbType') >= 64 ? 1 : 0;
+  patch[39] = b63(g('reverbDecay'));  patch[40] = b63(g('reverbTone'));
+  patch[41] = b63(g('reverbDiffusion'));  patch[42] = b63(g('reverbDensity'));
+  patch[43] = b63(g('reverbLevel'));
+  patch[44] = g('cabinetType');  patch[45] = b63(g('airLevel'));
+  patch[46] = g('effectSelect');  patch[47] = b63(g('effectTweak'));
+  const fx = patch[46];
+  if ([0, 1, 3, 4, 8, 12, 13, 15].includes(fx)) {          // chorus / flanger
+    setWord(48, Math.max(200, g('chorusSpeed') * 50));
+    setWord(50, Math.floor(g('chorusDepth') * 256 / 104));
+    patch[52] = g('chorusFeedback');
+    setWord(53, Math.max(1, Math.floor(g('chorusPreDelay') * 256 / 42)));
+  } else if (fx === 2) {                                   // rotary
+    patch[48] = g('rotaryCurrentSpeed') >= 64 ? 1 : 0;
+    setWord(49, g('rotaryFastSpeed') * 22 + 100);
+    setWord(51, g('rotarySlowSpeed') * 22 + 100);
+  } else if (fx === 5 || fx === 9) {                       // tremolo
+    setWord(48, Math.max(150, g('tremoloSpeed') * 25));
+    patch[50] = g('tremoloDepth');
+  } else if (fx === 14) {                                  // delay / swell
+    patch[48] = Math.floor(g('volumeSwellRamp') / 2);
+  } else if (fx === 7 || fx === 11) {                      // compressor
+    patch[48] = Math.min(5, Math.floor(g('compressionRatio') / 22));
+  }
+  writeName(patch, name);
+  return patch;
+}
+function writeName(patch, name) {
+  const n = name.replace(/[^\x20-\x7e]/g, '').padEnd(16, ' ');
+  for (let i = 0; i < 16; i++) patch[55 + i] = n.charCodeAt(i);
+}
+function nibblize(bytes) {
+  const out = new Uint8Array(bytes.length * 2);
+  for (let i = 0; i < bytes.length; i++) {
+    out[2 * i] = bytes[i] >> 4;
+    out[2 * i + 1] = bytes[i] & 0x0F;
+  }
+  return out;
+}
+function sendEditBuffer(patch, version) {
+  midiOut.send([...SYX_HEADER, 0x01, 0x01, version, ...nibblize(patch), 0xF7]);
+  log('out', `Sysex edit-buffer send  (${patch.length} bytes, version ${version})`);
+}
+
+let ampNames = null;  // 36 × {display, blank} once the amp's memory has been read
+let stored = null;    // 36 × 71-byte patches, as last read from the amp
+function parseSlotName(bytes) {
+  const arr = [...bytes];
+  if (arr.some((c) => c > 32 && c < 127)) {
+    return { display: arr.map((c) => (c >= 32 && c < 127) ? String.fromCharCode(c) : ' ').join('').trimEnd(), blank: false };
+  }
+  if (arr.every((c) => c === 32)) return { display: 'No-Name', blank: true };  // saved, name left blank
+  return { display: '⟨no preset⟩', blank: true };                              // nothing legible stored
+}
+// The last known patches are kept in this browser so the channel grid is usable
+// after a reload even while the amp isn't answering. Writes never rely on them:
+// writeSlot re-reads the amp first.
+let storedFresh = false;
+function cacheStored() { localStorage.setItem('ft2.stored', JSON.stringify(stored.map((p) => [...p]))); }
+function loadCachedStored() {
+  try {
+    const c = JSON.parse(localStorage.getItem('ft2.stored'));
+    if (!Array.isArray(c) || c.length !== 36 || c.some((p) => !Array.isArray(p) || p.length !== 71)) return;
+    stored = c.map((p) => Uint8Array.from(p));
+    ampNames = stored.map((b) => parseSlotName(b.subarray(55, 71)));
+  } catch { /* unreadable cache: wait for the amp */ }
+}
+function storePrograms(dump) {
+  // All-programs dump: 7 header bytes, version at [7], nibbles, F7.
+  // Hardware sends 5112 nibbles (36 × 71 × 2, no per-patch padding — stride
+  // 71); tolerate a padded 72-byte stride too.
+  const data = denibblize(dump.subarray(8, dump.length - 1));
+  const stride = data.length >= 36 * 72 ? 72 : 71;
+  stored = Array.from({ length: 36 }, (_, p) => data.slice(p * stride, p * stride + 71));
+  ampNames = stored.map((b) => parseSlotName(b.subarray(55, 71)));
+  storedFresh = true;
+  cacheStored();
+  renderBankGrid();
+}
+
+// ---------- Panel ⇄ amp state ----------
+// unsynced: the panel does not reflect the amp (nothing read yet, or a read failed)
+// loading:  a read is in progress
+// clean:    panel = amp
+// edited:   panel = amp, but tweaked since it was stored
+// pending:  the panel holds something the amp has not been sent
+let panelState = 'unsynced', ampBusy = false, muteKnown = false;
+let lastProg = 0, prevProg = 0;
+let selSeq = 0;    // bumped when what the panel should show changes; stale reads compare and give up
+let chanSeq = 0;   // bumped on every channel change
+let editSeq = 0;   // bumped on every parameter change, from either side
+const STATE_TEXT = {
+  unsynced: 'Not loaded from amp', loading: 'Loading…', clean: '',
+  edited: 'Edited, not saved', pending: 'Not sent to amp',
+};
+// True when the amp is (or appears to be) in tuner mode: silent, and ignoring
+// requests. Probe until it answers, since leaving the tuner with the amp's own
+// buttons isn't always announced over MIDI.
+let muted = false, muteTimer = null;
+function setMuted(on) {
+  if (!on) muteKnown = false;
+  if (on === muted) { if (!on) return; } else {
+    muted = on;
+    if (!on && $('#toast').dataset.muted) $('#toast').hidden = true;
+    renderNow();
+  }
+  clearTimeout(muteTimer);
+  if (on) muteTimer = setTimeout(probeMuted, 3000);
+}
+async function probeMuted() {
+  if (!muted || !midiOut || !sysexOK) return;
+  const seq = selSeq;
+  if (!ampBusy) {
+    try {
+      await requestDump('edit buffer dump', 1000, () => muted, true);
+      if (seq === selSeq && panelState !== 'pending') syncFromAmp(true);
+      return;
+    } catch { /* still tuning */ }
+  }
+  if (muted) setMuted(true);
+}
+function unmute() {
+  const prog = lastProg || +localStorage.getItem('ft2.prog') || 0;
+  if (prog) selectProgram(prog, `Channel ${slotLabel(prog)}`);
+  else notify('err', 'Pick a channel to unmute.');
+}
+const slotLabel = (prog) => `${Math.ceil(prog / 4)}${'ABCD'[(prog - 1) % 4]}`;
+function setState(s) { panelState = s; renderNow(); }
+
+function noteEdit(cc) {
+  if (cc === 4 || cc === 7) return;       // pedals move while playing; not an edit
+  editSeq++;
+  if (panelState === 'clean') setState('edited');
+  // These make the amp change other parameters too, so read back the result.
+  if (cc === 12 || cc === 19) scheduleReadback(500);
+  if (cc === 64) scheduleReadback(1500);
+}
+let readbackTimer = null;
+function scheduleReadback(ms) {
+  clearTimeout(readbackTimer);
+  readbackTimer = setTimeout(async () => {
+    if (!midiOut || !sysexOK || ampBusy || muted || !['clean', 'edited'].includes(panelState)) return;
+    const s = selSeq, e = editSeq;
+    const current = () => s === selSeq && e === editSeq && panelState !== 'pending';
+    try {
+      const d = await requestDump('edit buffer dump', 2500, current);
+      if (current()) applyPatch(patchOf(d));
+      else if (s === selSeq) scheduleReadback(ms);
+    } catch (err) {
+      if (s === selSeq && e !== editSeq) scheduleReadback(ms);
+      else if (current()) { log('in', `Read-back failed: ${err.message}`); setState('unsynced'); }
+    }
+  }, ms);
+}
+
+function selectProgram(prog, label) {
+  if (!midiOut) { notify('err', 'No MIDI interface connected.'); return; }
+  ownPC = { prog, at: performance.now() };
+  sendPC(prog, label);
+  onProgram(prog);
+}
+// The amp is now on `prog` (0 = Manual Mode), whoever asked for it.
+async function onProgram(prog) {
+  setMuted(false);
+  chanSeq++;
+  if (prog !== lastProg) {
+    if (lastProg) prevProg = lastProg;
+    lastProg = prog;
+  }
+  const info = prog && ampNames ? ampNames[prog - 1] : null;
+  setName(info && !info.blank ? info.display : '');
+  const seq = ++selSeq;
+  if (!sysexOK) { setState('unsynced'); return; }
+  setState('loading');
+  try {
+    await new Promise((r) => setTimeout(r, 300));  // let the amp load the patch
+    const d = await requestDump('edit buffer dump', 2500, () => seq === selSeq);
+    if (seq !== selSeq) return;                    // switched again while reading
+    const patch = patchOf(d);
+    setName(applyPatch(patch));
+    if (prog && stored && !samePatch(patch, stored[prog - 1])) {  // pick up anything Saved on the amp since
+      stored[prog - 1] = patch;
+      ampNames[prog - 1] = parseSlotName(patch.subarray(55, 71));
+      cacheStored();
+      renderBankGrid();
+    }
+    setState('clean');
+    // First contact since loading the page: the grid is still cached or empty.
+    if (!storedFresh) requestDump('all-programs dump', 6000, () => !storedFresh).then(storePrograms).catch(() => {});
+  } catch (e) {
+    if (seq !== selSeq) return;
+    setState('unsynced');
+    notify('err', `The channel change was sent, but its settings could not be read: ${e.message}.`);
+  }
+}
+
+// Pedal positions and the wah delta (18, 21, 22) are not part of the tone.
+const PEDAL_BYTES = [18, 21, 22];
+const sameSound = (a, b) => samePatch(a, b, PEDAL_BYTES);
+// A delay time of 0 in a stored slot loads into the edit buffer as 1 (hardware,
+// 2026-12-27), so 0 and 1 are the same setting.
+function samePatch(a, b, ignore = []) {
+  const noDelay = (p) => !p[26] && !p[27] && !p[28] && p[29] <= 1;
+  return a.length === b.length && a.every((v, i) => v === b[i] || ignore.includes(i) || (i === 29 && noDelay(a) && noDelay(b)));
+}
+
+// Read the current sound, then all 36 stored patches. Comparing them says
+// whether the sound has unsaved edits and, at startup, which slot it came from.
+async function syncFromAmp(quiet) {
+  if (ampBusy) { if (quiet) setTimeout(() => syncFromAmp(true), 1000); return; }
+  ampBusy = true;
+  const seq = ++selSeq;
+  const live = () => seq === selSeq;
+  setState('loading');
+  let cur = null, e0 = 0;
+  try {
+    try {
+      const d = await requestDump('edit buffer dump', 2500, live);
+      if (live()) { cur = patchOf(d); setName(applyPatch(cur)); e0 = editSeq; }
+    } catch (e) { if (live()) throw e; }
+    try { storePrograms(await requestDump('all-programs dump', 6000)); }
+    catch (e) {
+      if (live()) setState('clean');
+      throw new Error(`stored patches: ${e.message}`);
+    }
+    if (!live() || !cur) return;
+    let saved = lastProg > 0 && sameSound(stored[lastProg - 1], cur);
+    if (!saved) {
+      const hits = stored.flatMap((p, i) => sameSound(p, cur) ? [i + 1] : []);
+      if (hits.length === 1) lastProg = hits[0];
+      saved = hits.length > 0;
+      if (!saved && !lastProg) {     // edited: a name only one slot has still identifies it
+        const nm = parseSlotName(cur.subarray(55, 71));
+        const named = ampNames.flatMap((n, i) => !nm.blank && n.display === nm.display ? [i + 1] : []);
+        if (named.length === 1) lastProg = named[0];
+      }
+    }
+    setState(saved && e0 === editSeq ? 'clean' : 'edited');
+    if (!quiet) notify('ok', 'Loaded. The panel matches the amp.');
+  } catch (e) {
+    if (live() && panelState === 'loading') setState('unsynced');
+    if (muted) {
+      const prog = lastProg || +localStorage.getItem('ft2.prog') || 0;
+      notify('err', 'The amp looks like it\u2019s muted. Pick a channel to unmute it.',
+        prog ? { label: `Unmute on ${slotLabel(prog)}`, run: unmute } : null);
+      $('#toast').dataset.muted = '1';
+    } else notify('err', `Could not read from the amp: ${e.message}.`);
+  } finally { ampBusy = false; renderNow(); }
+}
+
+let toastTimer = null;
+function notify(kind, text, action) {
+  clearTimeout(toastTimer);
+  const el = $('#toast');
+  delete el.dataset.muted;
+  el.className = kind;
+  el.textContent = text;
+  if (action) {
+    const b = document.createElement('button');
+    b.textContent = action.label;
+    b.onclick = action.run;
+    el.appendChild(b);
+  }
+  el.hidden = false;
+  if (kind === 'ok') toastTimer = setTimeout(() => el.hidden = true, action ? 15000 : 6000);
+}
+
+function renderNow() {
+  $('#nowSlot').textContent = lastProg ? slotLabel(lastProg) : '–';
+  $('#nowName').textContent = $('#patchName').value.trim() || '(unnamed)';
+  const st = $('#nowState');
+  st.textContent = muted ? (muteKnown ? 'Muted' : 'Muted? Amp not answering') : STATE_TEXT[panelState];
+  st.className = muted ? 'unsynced' : panelState;
+  if (lastProg) localStorage.setItem('ft2.prog', lastProg);
+  const io = !!midiOut && sysexOK && !ampBusy;
+  $('#readAmp').disabled = !io;
+  $('#sendPanel').disabled = !io || muted || panelState === 'unsynced' || panelState === 'loading';
+  $('#sendPanel').classList.toggle('primary', panelState === 'pending');
+  $('#saveChan').disabled = $('#sendPanel').disabled || !stored;
+  $('#saveChan').classList.toggle('primary', panelState === 'edited');
+  $('#muteBtn').classList.toggle('on', muted);
+  $('#muteBtn').textContent = muted ? 'Unmute' : 'Mute/Tune';
+  // The A–D buttons on the amp face follow the current bank.
+  const bank = lastProg ? Math.ceil(lastProg / 4) : 1;
+  if ($('#chanLbl')) $('#chanLbl').textContent = `Channel · Bank ${bank}`;
+  document.querySelectorAll('button.chan').forEach((b, i) => b.dataset.prog = (bank - 1) * 4 + i + 1);
+  document.querySelectorAll('[data-prog]').forEach((b) => {
+    const on = lastProg > 0 && +b.dataset.prog === lastProg;
+    b.classList.toggle('active', on);
+    b.setAttribute('aria-pressed', on);
+  });
+  const back = $('#bounceBtn');
+  back.disabled = !prevProg;
+  back.textContent = prevProg
+    ? `↩ Back to ${slotLabel(prevProg)}${ampNames && !ampNames[prevProg - 1].blank ? '  ' + ampNames[prevProg - 1].display : ''}`
+    : '↩ Previous channel';
+}
+
+// ---------- Control registration (tooltips + graying share this) ----------
+// update() never sends MIDI — that's what prevents feedback loops.
+const TRIGGERS = new Set(['ampModel', 'effectSelect', 'delayEnable', 'reverbEnable', 'gateEnable', 'wahEnable']);
+function reg(key, api, el) {
+  inertEls[key] = el;
+  el.dataset.tipkey = key;
+  controls[key] = {
+    update: (v) => { api.update(v); if (TRIGGERS.has(key)) scheduleRefresh(); },
+    get: api.get,
+  };
+}
+
+// ---------- Context-aware disabling ----------
+const CHORUS_FX = [0, 1, 3, 4, 8, 12, 13, 15];
+// Rows that share the FX-union bytes: only the selected effect's are shown.
+const FX_ROWS = ['chorusSpeed', 'chorusDepth', 'chorusFeedback', 'chorusPreDelay', 'rotaryCurrentSpeed',
+  'rotaryFastSpeed', 'rotarySlowSpeed', 'tremoloSpeed', 'tremoloDepth', 'compressionRatio', 'volumeSwellRamp'];
+function setInert(key, why) {
+  const el = inertEls[key];
+  if (!el) return;
+  el.classList.toggle('inert', !!why);
+  inertWhy[key] = why || null;
+  if (FX_ROWS.includes(key)) el.hidden = !!why;
+  el.querySelectorAll('input, select, button').forEach((c) => c.disabled = !!why);
+}
+let refreshQueued = false;
+function scheduleRefresh() {
+  if (refreshQueued) return;
+  refreshQueued = true;
+  requestAnimationFrame(() => { refreshQueued = false; refreshEnabled(); });
+}
+// ---------- Per-amp-model skins ----------
+let SKINS = null, MODEL2FAM = {}, curFam = null;
+function applySkin(model) {
+  if (!SKINS) return;
+  const famKey = MODEL2FAM[model] || 'line6';
+  if (famKey === curFam) return;
+  curFam = famKey;
+  const fam = SKINS.families[famKey];
+  if (!fam) return;
+  const r = document.documentElement.style;
+  for (const [k, v] of Object.entries(fam.app)) r.setProperty('--' + k, v);
+  const face = fam.face;
+  r.setProperty('--knob-bg', face.knob.bg);
+  r.setProperty('--knob-border', face.knob.border);
+  r.setProperty('--ptr', face.knob.ptr);
+  r.setProperty('--face-label', face.labelColor);
+  r.setProperty('--face-num', face.numColor || face.labelColor);
+  const p = $('#ampPanel');
+  p.style.background = face.background;
+  p.style.border = face.border || '1px solid #000';
+  if (face.borderTop) p.style.borderTop = face.borderTop;
+  else if (!face.border) p.style.borderTop = '1px solid #444';
+  p.style.boxShadow = face.boxShadow || '0 4px 18px rgba(0,0,0,0.5)';
+  const logo = $('#ampLogo');
+  logo.textContent = face.logo.text;
+  logo.style.cssText = 'align-self:center;white-space:nowrap;' + face.logo.css;
+  const jw = $('#faceJewel');
+  jw.style.cssText = face.jewel
+    ? 'display:block;align-self:center;flex:none;' + face.jewel
+    : 'display:none;';
+  const setGrille = (el, on) => {
+    if (on && face.grille) {
+      el.style.display = 'block';
+      el.style.background = face.grille.bg;
+      el.style.border = face.grille.border || 'none';
+      el.style.boxShadow = face.grille.boxShadow || 'none';
+    } else el.style.display = 'none';
+  };
+  setGrille($('#grilleTop'), face.grillePos === 'top');
+  setGrille($('#grilleBottom'), face.grillePos === 'bottom');
+  log('in', `Skin: ${fam.name}`);
+}
+
+function refreshEnabled() {
+  const model = controls.ampModel ? controls.ampModel.get() : 0;
+  applySkin(model);
+  const fx = controls.effectSelect ? controls.effectSelect.get() : 10;
+  const on = (k) => controls[k] && controls[k].get() >= 64;
+  const eff = MAP.effects.find((e) => e.cc === fx);
+  const fxName = eff ? eff.name : `effect ${fx}`;
+  const modelDef = MAP.ampModels.find((m) => m.cc === model);
+  const notUsed = (want) => want ? null : `Not used by the selected effect (${fxName}).`;
+  setInert('drive2', model === 4 ? null
+    : 'Only active on Line 6 Layer, where the main Drive knob blends the clean and drive layers and Drive 2 sets the drive layer\u2019s gain.');
+  setInert('brightSwitch', (modelDef && modelDef.bright) ? null
+    : `${modelDef ? modelDef.name : 'This model'} has no bright switch — the amp ignores it.`);
+  ['chorusSpeed', 'chorusDepth', 'chorusFeedback', 'chorusPreDelay'].forEach((k) => setInert(k, notUsed(CHORUS_FX.includes(fx))));
+  ['rotaryCurrentSpeed', 'rotaryFastSpeed', 'rotarySlowSpeed'].forEach((k) => setInert(k, notUsed(fx === 2)));
+  ['tremoloSpeed', 'tremoloDepth'].forEach((k) => setInert(k, notUsed(fx === 5 || fx === 9)));
+  setInert('compressionRatio', notUsed(fx === 7 || fx === 11));
+  setInert('volumeSwellRamp', notUsed(fx === 14));
+  $('#fxTitle').textContent = `Effect: ${fxName}`;
+  $('#fxNone').hidden = FX_ROWS.some((k) => !inertEls[k].hidden);
+  setInert('effectTweak', fx === 10 ? 'Effects are bypassed — Tweak has nothing to control.' : null);
+  ['delayTime', 'delayFeedback', 'delayLevel'].forEach((k) => setInert(k, on('delayEnable') ? null : 'Delay is switched off. The values stay stored in the patch.'));
+  ['reverbType', 'reverbDecay', 'reverbTone', 'reverbDiffusion', 'reverbDensity', 'reverbLevel']
+    .forEach((k) => setInert(k, on('reverbEnable') ? null : 'Reverb is switched off. The values stay stored in the patch.'));
+  ['gateThreshold', 'gateDecay'].forEach((k) => setInert(k, on('gateEnable') ? null : 'The noise gate is switched off.'));
+  ['wahPosition', 'wahBottomFreq', 'wahTopFreq'].forEach((k) => setInert(k, on('wahEnable') ? null : 'Wah is switched off.'));
+}
+
+// ---------- Tooltips ----------
+const TIP_EXTRA = {
+  delayTime: {
+    label: 'Delay Time', meta: 'CC 30 + CC 62 (14-bit) · 0–3150 ms',
+    help: 'Delay time in milliseconds — sent as a precise 14-bit value, far finer than tap tempo can manage.',
+    hidden: true,
+  },
+  manualMode: {
+    label: 'Manual Mode', meta: 'Program Change 0',
+    help: 'The physical knob positions rule — the amp sounds exactly how its panel is set, ignoring the stored patch.',
+  },
+  mute: {
+    label: 'Mute/Tune', meta: 'Program Change 37 (tuner mode)',
+    help: 'Uses the amp\u2019s tuner mode, which only has a tuner display if you own the Floor Board pedal. Press again to return to the current channel, which reloads it and discards unsaved tweaks.',
+  },
+  loadAmp: {
+    label: 'Load from amp',
+    help: 'Reads the sound playing now and all 36 stored patches into the app. Reading never changes the amp, but it replaces anything on the panel you haven\u2019t sent.',
+  },
+  sendAmp: {
+    label: 'Send to amp',
+    help: 'Plays the whole panel on the amp and checks it arrived intact. Only needed after importing a patch or changing the name; knob moves reach the amp by themselves. Nothing is stored until you use Save to channel.',
+  },
+  saveChan: {
+    label: 'Save to channel',
+    help: 'Stores the sound you\u2019re hearing in any of the amp\u2019s 36 channels, replacing what\u2019s there. No need to touch Save on the amp.',
+  },
+  patchName: {
+    label: 'Patch name',
+    help: 'Up to 16 characters, stored inside the patch. The amp has no display, so names only show up here. A changed name is stored when you use Save to channel.',
+  },
+  secBoosts: { label: 'Boosts on the amp itself', help: 'Hold TAP and turn Drive, Chan Vol or Treble past noon.' },
+  secLibrary: {
+    label: 'Play now or Save to channel?',
+    help: 'Play now replaces the sound the amp is playing, but stores nothing: switch channels and it\u2019s gone. Save to channel stores the patch in one of the amp\u2019s 36 channels, replacing what\u2019s there.',
+  },
+  secRestore: {
+    label: 'How restore works',
+    help: 'Open a full backup to see which channels differ from what\u2019s on the amp, then put back the ones you want. This writes to the amp\u2019s memory straight away, without its Save button. Each write is read back and checked. A single restore can be undone until you close this page; Restore all first downloads a copy of what\u2019s on the amp.',
+  },
+  secBackup: {
+    label: 'How backup works',
+    help: 'Saves all 36 patches as a standard .syx file. The amp is read twice and the copies compared byte for byte, so a corrupted transfer is caught. Reads never change the amp.',
+  },
+};
+function rangeStr(d) {
+  if (d.type === 'switch') return '0–63 off · 64–127 on';
+  if (d.type === 'enum') return `values ${d.min ?? 0}–${d.max ?? 127}`;
+  if (d.type === 'trigger') return 'send ≥64';
+  return '0–127';
+}
+function tipHTML(key) {
+  const d = MAP.cc[key] || TIP_EXTRA[key];
+  if (!d) return null;
+  let h = `<div class="tl">${d.label}${d.hidden ? '<span class="badge">MIDI-ONLY</span>' : ''}</div>`;
+  if (d.help) h += `<p>${d.help}</p>`;
+  if (d.hidden && MAP.cc[key]) h += `<p style="color:var(--accent2); font-size:0.68rem;">No front-panel access on the amp — this control exists only here.</p>`;
+  if (key === 'effectTweak' && controls.effectSelect) {
+    const eff = MAP.effects.find((e) => e.cc === controls.effectSelect.get());
+    if (eff && eff.tweak) h += `<p>Currently controls: <b>${eff.tweak}</b>.</p>`;
+  }
+  const meta = d.meta || (d.cc != null ? `CC ${d.cc} · ${rangeStr(d)}` : '');
+  if (meta) h += `<div class="meta">${meta}</div>`;
+  if (inertWhy[key]) h += `<div class="why">Inactive: ${inertWhy[key]}</div>`;
+  return h;
+}
+const tipEl = () => $('#tooltip');
+let tipTarget = null;
+document.addEventListener('mouseover', (e) => {
+  const t = e.target.closest('[data-tipkey]');
+  if (t !== tipTarget) showTip(t);
+});
+document.addEventListener('click', (e) => {     // touch and keyboard route
+  const t = e.target.closest('.info');
+  if (t) { e.preventDefault(); showTip(t); }
+});
+function showTip(t) {
+  tipTarget = t;
+  const tip = tipEl();
+  if (!t) { tip.style.display = 'none'; return; }
+  const html = tipHTML(t.dataset.tipkey);
+  if (!html) { tip.style.display = 'none'; return; }
+  tip.innerHTML = html;
+  tip.style.display = 'block';
+  const r = t.getBoundingClientRect();
+  tip.style.left = '0px'; tip.style.top = '0px';   // reset so size is measured cleanly
+  const tw = tip.offsetWidth, th = tip.offsetHeight;
+  let x = Math.min(Math.max(8, r.left), innerWidth - tw - 8);
+  let y = r.bottom + 8;
+  if (y + th > innerHeight - 8) y = r.top - th - 8;
+  tip.style.left = x + 'px';
+  tip.style.top = Math.max(8, y) + 'px';
+}
+document.addEventListener('scroll', () => { tipTarget = null; tipEl().style.display = 'none'; }, true);
+
+// ---------- Amp panel widgets ----------
+// Rotary knob: drag vertically (or scroll) to change; editable value box below.
+// The dial face is numbered 0-11 (of course); the value box shows the real
+// MIDI value 0-127.
+function knobUnit(key, label) {
+  const def = MAP.cc[key];
+  ccIndex[def.cc] = key;
+  const unit = document.createElement('div');
+  unit.className = 'knobUnit';
+  unit.innerHTML = `<span class="lbl">${label || def.label}</span>
+    <div class="dial"><div class="knob"><div class="ptr"></div></div></div>
+    <input type="number" min="0" max="127" step="1" value="0">`;
+  const dial = unit.querySelector('.dial');
+  for (let n = 0; n <= 11; n++) {
+    const a = (-135 + n * (270 / 11)) * Math.PI / 180;
+    const el = document.createElement('span');
+    el.className = 'num';
+    el.textContent = n;
+    el.style.transform = `translate(${Math.sin(a) * 36}px, ${-Math.cos(a) * 36}px)`;
+    dial.appendChild(el);
+  }
+  const knob = unit.querySelector('.knob'), ptr = unit.querySelector('.ptr'), box = unit.querySelector('input');
+  let value = 0;
+
+  const render = () => {
+    ptr.style.transform = `translate(-50%, 0) rotate(${(value / 127) * 270 - 135 + 180}deg)`;
+    box.value = value;
+  };
+  const set = (v, send = true) => {
+    value = Math.max(0, Math.min(127, Math.round(v)));
+    render();
+    if (send) sendCC(def.cc, value, def.label);
+  };
+
+  let dragging = null;
+  knob.addEventListener('pointerdown', (e) => {
+    if (unit.classList.contains('inert')) return;
+    dragging = { y: e.clientY, start: value };
+    knob.setPointerCapture(e.pointerId);
+    e.preventDefault();
+  });
+  knob.addEventListener('pointermove', (e) => {
+    if (dragging) set(dragging.start + (dragging.y - e.clientY) * 0.7);
+  });
+  knob.addEventListener('pointerup', () => dragging = null);
+  knob.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    if (unit.classList.contains('inert')) return;
+    set(value - Math.sign(e.deltaY) * 2);
+  }, { passive: false });
+  knob.addEventListener('dblclick', () => { if (!unit.classList.contains('inert')) box.focus(); });
+  box.addEventListener('change', () => set(+box.value));
+
+  reg(key, { update: (v) => { value = v; render(); }, get: () => value }, unit);
+  render();
+  return unit;
+}
+
+function panelDropdown(key, label, items) {
+  const def = MAP.cc[key];
+  ccIndex[def.cc] = key;
+  const unit = document.createElement('div');
+  unit.className = 'selUnit';
+  unit.innerHTML = `<span class="lbl">${label}</span><select></select>`;
+  const sel = unit.querySelector('select');
+  sel.innerHTML = items.map((it) => `<option value="${it.cc}">${it.name}</option>`).join('');
+  sel.onchange = () => sendCC(def.cc, +sel.value, def.label);
+  reg(key, { update: (v) => { sel.value = v; }, get: () => +sel.value }, unit);
+  return unit;
+}
+
+function buildModelBar() {
+  const def = MAP.cc.ampModel;
+  ccIndex[def.cc] = 'ampModel';
+  const bar = $('#modelBar');
+  bar.innerHTML = `<span class="lbl">Amp Model</span><select></select>`;
+  const sel = bar.querySelector('select');
+  sel.innerHTML = MAP.ampModels.map((m) => `<option value="${m.cc}">${m.name} — ${m.basedOn}</option>`).join('');
+  sel.onchange = () => sendCC(def.cc, +sel.value, def.label);
+  reg('ampModel', { update: (v) => { sel.value = v; }, get: () => +sel.value }, bar);
+}
+
+function buildAmpPanel() {
+  const p = $('#ampPanel');
+  const logo = document.createElement('span');
+  logo.id = 'ampLogo';
+  logo.textContent = 'FLEXTONE II';
+  p.appendChild(logo);
+  p.appendChild(knobUnit('drive', 'Drive'));
+  p.appendChild(knobUnit('drive2', 'Drive 2 (Layer)'));
+  p.appendChild(knobUnit('bass', 'Bass'));
+  p.appendChild(knobUnit('mid', 'Mid'));
+  p.appendChild(knobUnit('treble', 'Treble'));
+  p.appendChild(knobUnit('channelVolume', 'Chan Vol'));
+  p.appendChild(knobUnit('reverbLevel', 'Reverb'));
+  p.appendChild(knobUnit('effectTweak', 'Effect Tweak'));
+
+  const col = document.createElement('div');
+  col.id = 'fxCol';
+  col.appendChild(panelDropdown('effectSelect', 'Effects', MAP.effects));
+  col.insertAdjacentHTML('beforeend', '<div class="fxDiv"></div><span class="grpLbl" id="chanLbl">Channel · Bank 1</span>');
+  const chanRow = document.createElement('div');
+  chanRow.className = 'brow';
+  ['A', 'B', 'C', 'D'].forEach((ch, i) => {
+    const b = document.createElement('button');
+    b.className = 'chan'; b.textContent = ch;
+    b.dataset.prog = i + 1;
+    b.onclick = () => selectProgram(+b.dataset.prog, `Channel ${slotLabel(+b.dataset.prog)}`);
+    chanRow.appendChild(b);
+  });
+  col.appendChild(chanRow);
+  const row2 = document.createElement('div');
+  row2.className = 'brow';
+  const manual = document.createElement('button');
+  manual.textContent = 'Manual Mode';
+  manual.dataset.tipkey = 'manualMode';
+  manual.onclick = () => selectProgram(0, 'Manual Mode');
+  row2.append(manual);
+  col.appendChild(row2);
+  p.appendChild(col);
+  const jw = document.createElement('div');
+  jw.id = 'faceJewel';
+  p.appendChild(jw);
+}
+
+// ---------- Deep-edit widgets ----------
+const infoBtn = (key) => `<button class="info" type="button" aria-label="More information" data-tipkey="${key}">i</button>`;
+function labelHTML(def, text) {
+  return `${text || def.label}${def.hidden ? '<span class="mchip">MIDI</span>' : ''}`;
+}
+function sliderRow(key, opts = {}) {
+  const def = MAP.cc[key];
+  ccIndex[def.cc] = key;
+  const row = document.createElement('div');
+  row.className = 'row';
+  row.innerHTML = `<label>${labelHTML(def, opts.label)}</label>
+    <input type="range" min="0" max="127" value="0"><input type="number" min="0" max="127" value="0">`;
+  const rng = row.querySelector('[type=range]'), box = row.querySelector('[type=number]');
+  const set = (v) => { rng.value = v; box.value = v; sendCC(def.cc, +v, def.label); };
+  rng.oninput = () => set(rng.value);
+  box.onchange = () => set(Math.max(0, Math.min(127, +box.value)));
+  reg(key, { update: (v) => { rng.value = v; box.value = v; }, get: () => +rng.value }, row);
+  return row;
+}
+function toggleRow(key, opts = {}) {
+  const def = MAP.cc[key];
+  ccIndex[def.cc] = key;
+  const off = def.offLabel || 'Off', on = def.onLabel || 'On';
+  const row = document.createElement('div');
+  row.className = 'row';
+  row.innerHTML = `<label>${labelHTML(def, opts.label)}</label><button>${off}</button>`;
+  const btn = row.querySelector('button');
+  let state = false;
+  const render = () => { btn.textContent = state ? on : off; btn.classList.toggle('on', state); };
+  btn.onclick = () => { state = !state; render(); sendCC(def.cc, state ? 127 : 0, def.label); };
+  reg(key, { update: (v) => { state = v >= 64; render(); }, get: () => state ? 127 : 0 }, row);
+  return row;
+}
+function dropdownRow(key, items, opts = {}) {
+  const def = MAP.cc[key];
+  ccIndex[def.cc] = key;
+  const row = document.createElement('div');
+  row.className = 'row' + (opts.tight ? ' tight' : '');
+  row.innerHTML = `<label>${labelHTML(def, opts.label)}</label><select></select>`;
+  const sel = row.querySelector('select');
+  sel.innerHTML = items.map((it) => `<option value="${it.value}">${it.name}</option>`).join('');
+  sel.onchange = () => sendCC(def.cc, +sel.value, def.label);
+  reg(key, { update: (v) => {
+    let best = items[0];
+    for (const it of items) if (Math.abs(it.value - v) < Math.abs(best.value - v)) best = it;
+    sel.value = best.value;
+  }, get: () => +sel.value }, row);
+  return row;
+}
+function delayTimeRow() {
+  // 14-bit via CC30 coarse + CC62 fine: ms = value14 * 6 / 31.2
+  const row = document.createElement('div');
+  row.className = 'row';
+  row.innerHTML = `<label>Delay Time (ms)<span class="mchip">MIDI</span></label>
+    <input type="range" min="0" max="3150" value="300"><input type="number" min="0" max="3150" value="300" style="width:4.5em">`;
+  const rng = row.querySelector('[type=range]'), box = row.querySelector('[type=number]');
+  const set = (ms) => {
+    ms = Math.max(0, Math.min(3150, +ms));
+    rng.value = ms; box.value = ms;
+    const v14 = Math.min(16383, Math.round(ms * 31.2 / 6));
+    sendCC(30, (v14 >> 7) & 127, 'Delay time coarse');
+    sendCC(62, v14 & 127, 'Delay time fine');
+  };
+  rng.oninput = () => set(rng.value);
+  box.onchange = () => set(box.value);
+  reg('delayTime', { update: (ms) => { rng.value = ms; box.value = ms; }, get: () => +rng.value }, row);
+  return row;
+}
+
+function section(title, build, tipKey) {
+  const fs = document.createElement('fieldset');
+  fs.innerHTML = `<legend>${title}${tipKey ? infoBtn(tipKey) : ''}</legend>`;
+  build(fs);
+  return fs;
+}
+
+function buildDeepEdit() {
+  const panels = $('#panels');
+
+  panels.appendChild(section('Boosts & Switches', (fs) => {
+    fs.appendChild(toggleRow('distortionBoost'));
+    fs.appendChild(toggleRow('volumeBoost'));
+    fs.appendChild(toggleRow('presenceBump'));
+    fs.appendChild(toggleRow('brightSwitch'));
+    fs.appendChild(sliderRow('presence'));
+  }, 'secBoosts'));
+
+  panels.appendChild(section('Noise Gate', (fs) => {
+    fs.appendChild(toggleRow('gateEnable'));
+    fs.appendChild(sliderRow('gateThreshold'));
+    fs.appendChild(sliderRow('gateDecay'));
+  }));
+
+  panels.appendChild(section('Cabinet & A.I.R.', (fs) => {
+    fs.appendChild(dropdownRow('cabinetType', MAP.cabinets.map((c) => ({ value: c.cc, name: c.name })), { tight: true }));
+    fs.appendChild(sliderRow('airLevel'));
+  }));
+
+  panels.appendChild(section('Delay', (fs) => {
+    fs.appendChild(toggleRow('delayEnable'));
+    fs.appendChild(delayTimeRow());
+    fs.appendChild(sliderRow('delayFeedback'));
+    fs.appendChild(sliderRow('delayLevel'));
+  }));
+
+  panels.appendChild(section('Reverb', (fs) => {
+    fs.appendChild(toggleRow('reverbEnable'));
+    fs.appendChild(toggleRow('reverbType'));
+    fs.appendChild(sliderRow('reverbDecay'));
+    fs.appendChild(sliderRow('reverbTone'));
+    fs.appendChild(sliderRow('reverbDiffusion'));
+    fs.appendChild(sliderRow('reverbDensity'));
+  }));
+
+  panels.appendChild(section('<span id="fxTitle">Effect</span>', (fs) => {
+    fs.appendChild(toggleRow('chorusEnable'));
+    fs.appendChild(sliderRow('chorusSpeed'));
+    fs.appendChild(sliderRow('chorusDepth'));
+    fs.appendChild(sliderRow('chorusFeedback'));
+    fs.appendChild(sliderRow('chorusPreDelay'));
+    fs.appendChild(toggleRow('rotaryCurrentSpeed'));
+    fs.appendChild(sliderRow('rotaryFastSpeed'));
+    fs.appendChild(sliderRow('rotarySlowSpeed'));
+    fs.appendChild(sliderRow('tremoloSpeed'));
+    fs.appendChild(sliderRow('tremoloDepth'));
+    fs.appendChild(dropdownRow('compressionRatio', [
+      { value: 10, name: 'Off' }, { value: 33, name: '1.4:1' }, { value: 55, name: '2:1' },
+      { value: 77, name: '3:1' }, { value: 99, name: '6:1' }, { value: 120, name: '∞:1' },
+    ]));
+    fs.appendChild(toggleRow('volumeSwellEnable'));
+    fs.appendChild(sliderRow('volumeSwellRamp'));
+    fs.insertAdjacentHTML('beforeend', '<div class="hint" id="fxNone" hidden>Nothing extra to adjust for this effect.</div>');
+  }));
+
+  panels.appendChild(section('Wah & Volume Pedal', (fs) => {
+    fs.appendChild(toggleRow('wahEnable'));
+    fs.appendChild(sliderRow('wahPosition'));
+    fs.appendChild(sliderRow('wahBottomFreq'));
+    fs.appendChild(sliderRow('wahTopFreq'));
+    fs.appendChild(sliderRow('volumePedal'));
+    fs.appendChild(sliderRow('volumePedalMin'));
+    fs.appendChild(toggleRow('volumePedalPosition'));
+  }));
+}
+
+// ---------- Channels tab: the 9 × 4 channel grid ----------
+function renderBankGrid() {
+  const grid = $('#bankGrid');
+  if (!grid.childElementCount) {
+    for (let prog = 1; prog <= 36; prog++) {
+      const btn = document.createElement('button');
+      btn.className = 'slotBtn';
+      btn.dataset.prog = prog;
+      btn.innerHTML = '<span class="ch"></span><span class="tx"><span class="nm"></span><span class="sub"></span></span>';
+      btn.querySelector('.ch').textContent = slotLabel(prog);
+      btn.onclick = () => selectProgram(prog, `Channel ${slotLabel(prog)}`);
+      grid.appendChild(btn);
+    }
+  }
+  [...grid.children].forEach((btn, i) => {
+    const info = ampNames ? ampNames[i] : null, nm = btn.querySelector('.nm');
+    nm.textContent = info ? info.display : '—';
+    nm.classList.toggle('blank', !info || info.blank);
+    // Names repeat across slots, so show what each one actually is.
+    const model = stored && MAP.ampModels.find((m) => m.cc === stored[i][8]);
+    const fx = stored && MAP.effects.find((x) => x.cc === stored[i][46]);
+    btn.querySelector('.sub').textContent = model ? model.name + (fx && fx.cc !== 10 ? ` · ${fx.name}` : '') : '';
+  });
+  renderNow();
+}
+
+// ---------- Tabs and top bar ----------
+const TABS = ['amp', 'channels', 'library'];
+function showTab(name) {
+  if (!TABS.includes(name)) name = localStorage.getItem('ft2.tab');
+  if (!TABS.includes(name)) name = 'amp';
+  localStorage.setItem('ft2.tab', name);
+  document.body.dataset.tab = name;
+  for (const t of TABS) {
+    $(`#view-${t}`).hidden = t !== name;
+    $(`#tab-${t}`).setAttribute('aria-selected', t === name);
+  }
+  history.replaceState(null, '', '#' + name);
+  $('#tooltip').style.display = 'none';
+  scrollTo(0, 0);
+}
+function buildTopBar() {
+  for (const t of TABS) $(`#tab-${t}`).onclick = () => showTab(t);
+  addEventListener('hashchange', () => showTab(location.hash.slice(1)));
+  $('#bounceBtn').onclick = () => prevProg && selectProgram(prevProg, `Channel ${slotLabel(prevProg)}`);
+  $('#tapBtn').onclick = () => sendCC(64, 127, 'Tap');
+  $('#muteBtn').onclick = () => {
+    if (!midiOut) { notify('err', 'No MIDI interface connected.'); return; }
+    if (muted) { unmute(); return; }
+    ownPC = { prog: 37, at: performance.now() };
+    sendPC(37, 'Mute');
+    muteKnown = true;
+    setMuted(true);
+    renderNow();
+  };
+  $('#readAmp').onclick = () => syncFromAmp();
+  $('#sendPanel').onclick = () => sendPanelFlow();
+  $('#saveChan').onclick = saveCurrentSound;
+  $('#toast').onclick = () => $('#toast').hidden = true;
+  $('#patchName').addEventListener('input', () => {
+    setName($('#patchName').value);
+    if (panelState === 'clean' || panelState === 'edited') setState('pending');
+  });
+  renderBankGrid();
+  showTab(location.hash.slice(1));
+}
+
+// ---------- Backup ----------
+function setStatus(el, kind, text) {
+  el.className = 'statusline' + (kind ? ' ' + kind : '');
+  el.textContent = text || '';
+}
+function setName(name) {
+  if ($('#patchName').value !== name) $('#patchName').value = name;
+  $('#nameCount').textContent = `${name.length}/16`;
+  renderNow();
+}
+function stamp() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+function renderLastBackup() {
+  const t = localStorage.getItem('ft2.lastBackup');
+  $('#lastBackup').textContent = t ? `Last backup: ${new Date(+t).toLocaleString()}` : 'No backup taken from this browser yet.';
+}
+function buildBackup() {
+  renderLastBackup();
+  const bStatus = $('#backupStatus');
+  $('#backupAll').onclick = async () => {
+    try {
+      setStatus(bStatus, 'busy', 'Requesting all 36 programs…');
+      const d1 = await requestDump('all-programs dump', 6000);
+      setStatus(bStatus, 'busy', 'Got it — asking again to verify…');
+      const d2 = await requestDump('all-programs dump', 6000);
+      const match = d1.length === d2.length && d1.every((b, i) => b === d2[i]);
+      saveBlob(d1, `flextone-ii-all-programs-${stamp()}.syx`);
+      if (match) {
+        localStorage.setItem('ft2.lastBackup', Date.now());
+        renderLastBackup();
+        setStatus(bStatus, 'ok', `Saved ${d1.length} bytes. Both dumps matched byte-for-byte — backup verified.`);
+      } else {
+        setStatus(bStatus, 'err', `Saved ${d1.length} bytes, but THE TWO DUMPS DIFFER — transfer corruption. Do not trust this backup.`);
+      }
+      if (match) storePrograms(d1);
+    } catch (e) { setStatus(bStatus, 'err', 'Backup failed: ' + e.message); }
+  };
+  $('#dumpEdit').onclick = async () => {
+    try {
+      setStatus(bStatus, 'busy', 'Requesting the current sound…');
+      const d = await requestDump('edit buffer dump', 2500);
+      saveBlob(d, `flextone-ii-edit-buffer-${stamp()}.syx`);
+      setStatus(bStatus, 'ok', `Saved ${d.length} bytes — the sound playing right now, as .syx.`);
+    } catch (e) { setStatus(bStatus, 'err', 'Dump failed: ' + e.message); }
+  };
+}
+
+// Send the panel's sound to the amp's edit buffer, then read back and verify.
+async function sendPanelFlow() {
+  if (ampBusy) { notify('err', 'Still talking to the amp. Try again in a moment.'); return; }
+  ampBusy = true;
+  const seq = ++selSeq;
+  clearTimeout(readbackTimer);
+  notify('busy', 'Sending…');
+  renderNow();
+  let sent = false;
+  try {
+    const d = await requestDump('edit buffer dump', 2500);
+    // A channel change here would land this sound on the wrong channel.
+    if (seq !== selSeq) { notify('err', 'The channel changed first, so nothing was sent.'); return; }
+    const patch = encodePatch(patchOf(d));
+    const e0 = editSeq;
+    sendEditBuffer(patch, d[7]);
+    sent = true;
+    await new Promise((r) => setTimeout(r, 400));
+    const back = patchOf(await requestDump('edit buffer dump', 2500));
+    if (seq !== selSeq) { notify('err', 'Sent, but the channel changed before it could be checked.'); return; }
+    const diffs = [];
+    for (let i = 0; i < 71; i++) if (patch[i] !== back[i]) diffs.push(i);
+    if (diffs.length && e0 === editSeq) {
+      setState('pending');
+      notify('err', `Sent, but ${diffs.length} byte(s) read back differently. See the MIDI log.`);
+      log('in', `Verify mismatch: ${diffs.map((i) => `[${i}] sent ${patch[i]} got ${back[i]}`).join('; ')}`);
+      return;
+    }
+    const saved = e0 === editSeq && lastProg && stored && sameSound(stored[lastProg - 1], back);
+    setState(saved ? 'clean' : 'edited');
+    notify('ok', e0 === editSeq
+      ? 'Now playing on the amp. It isn\u2019t stored until you use Save to channel.'
+      : 'Sent. A control moved during the check, so it wasn\u2019t verified.');
+  } catch (e) {
+    notify('err', sent ? `Sent, but could not be verified: ${e.message}` : `Nothing was sent: ${e.message}`);
+  } finally { ampBusy = false; renderNow(); }
+}
+
+// ---------- Restore: writing stored slots ----------
+// The only code that changes the amp's stored memory.
+// Program dump: F0 00 01 0C 01 | 01 00 | <program 0-35> <version> <data> F7.
+// The amp silently ignores a dump it dislikes, so every write is confirmed by
+// reading all 36 slots back, which also catches a write landing elsewhere.
+let backup = null;      // { name, version, patches } from the opened file
+let lastWrite = null;   // { prog, before, version } for undo
+const patchName = (patch) => parseSlotName(patch.subarray(55, 71)).display;
+
+function parseBackup(bytes) {
+  if (!SYX_HEADER.every((b, i) => bytes[i] === b) || bytes[5] !== 0x01) throw new Error('this is not a Flextone II sysex file');
+  if (bytes[6] !== 0x02) throw new Error('this file holds a single sound, not a full backup');
+  const nib = bytes.subarray(8, bytes.length - 1);
+  const stride = { 5112: 71, 5184: 72 }[nib.length];
+  if (!stride || bytes[bytes.length - 1] !== 0xF7 || nib.some((n) => n > 15)) throw new Error('the file is incomplete or damaged');
+  const data = denibblize(nib);
+  const patches = Array.from({ length: 36 }, (_, p) => data.slice(p * stride, p * stride + 71));
+  if (patches.some((b) => b[8] > 31 || b[44] > 15 || b[46] > 15)) throw new Error('the file contains values the amp cannot use');
+  return { version: bytes[7], patches };
+}
+
+function confirmBox(title, text, yes) {
+  const dlg = $('#confirmDlg');
+  $('#confirmTitle').textContent = title;
+  $('#confirmText').textContent = text;
+  $('#confirmYes').textContent = yes;
+  dlg.returnValue = 'no';
+  dlg.showModal();
+  return new Promise((r) => dlg.addEventListener('close', () => r(dlg.returnValue === 'yes'), { once: true }));
+}
+
+function sendSlot(prog, patch, version) {
+  midiOut.send([...SYX_HEADER, 0x01, 0x00, prog - 1, version, ...nibblize(patch), 0xF7]);
+  log('out', `Sysex WRITE slot ${slotLabel(prog)}  (${patch.length} bytes, version ${version})`);
+}
+// Write one slot (prog 1–36) and prove it. `expected` is what the user was told
+// is in the slot; if the amp disagrees, nothing is written.
+async function writeSlot(prog, patch, version, expected) {
+  const before = await requestDump('all-programs dump', 6000);
+  storePrograms(before);
+  const old = stored;
+  if (before[7] !== version) throw new Error(`nothing was written: the backup is format ${version} but the amp uses ${before[7]}`);
+  if (!samePatch(old[prog - 1], expected)) throw new Error(`nothing was written: ${slotLabel(prog)} is not what the app last saw there. The list is now up to date, so check it and try again`);
+  if (!midiOut) throw new Error('nothing was written: the MIDI interface was disconnected');
+  sendSlot(prog, patch, version);
+  lastWrite = { prog, before: old[prog - 1], version };
+  await new Promise((r) => setTimeout(r, 600));
+  try { storePrograms(await requestDump('all-programs dump', 6000)); }
+  catch (e) { throw new Error(`${slotLabel(prog)} was sent but could not be checked: ${e.message}`); }
+  const others = stored.flatMap((p, i) => i !== prog - 1 && !samePatch(p, old[i]) ? [slotLabel(i + 1)] : []);
+  if (others.length) throw new Error(`other channels changed too (${others.join(', ')}). Stop here and restore from your backup`);
+  if (samePatch(stored[prog - 1], patch)) return;
+  if (samePatch(stored[prog - 1], old[prog - 1])) { lastWrite = null; throw new Error(`the amp ignored the write. ${slotLabel(prog)} is unchanged`); }
+  const diffs = [...patch].flatMap((v, i) => v !== stored[prog - 1][i] ? [`[${i}] sent ${v} got ${stored[prog - 1][i]}`] : []);
+  log('in', `Slot verify mismatch: ${diffs.join('; ')}`);
+  throw new Error(`${slotLabel(prog)} was written, but ${diffs.length} byte(s) read back differently. See the MIDI log`);
+}
+
+// Every single-channel write goes through here. `make` returns { patch, version }
+// just before writing. With `follow`, the written sound is the one playing, so
+// the amp moves to the channel it now lives in.
+async function writeSlotFlow({ prog, make, expected, done, follow }) {
+  if (ampBusy) { notify('err', 'Still talking to the amp. Try again in a moment.'); return; }
+  ampBusy = true;
+  const c0 = chanSeq;
+  let e0 = editSeq, ok = false;
+  renderNow(); renderRestore();
+  notify('busy', `Writing ${slotLabel(prog)} and checking it. Leave the amp on…`);
+  try {
+    const { patch, version } = await make();
+    e0 = editSeq;
+    await writeSlot(prog, patch, version, expected);
+    ok = true;
+    notify('ok', done, { label: 'Undo', run: undoWrite });
+  } catch (e) {
+    notify('err', e.message[0].toUpperCase() + e.message.slice(1) + '.');
+  } finally { ampBusy = false; renderNow(); renderRestore(); }
+  if (!ok) return;
+  const untouched = c0 === chanSeq && e0 === editSeq;
+  // Whether a slot write also updates the edit buffer is untested, so (re)select,
+  // unless that would throw away something newer.
+  if (untouched && (follow || (prog === lastProg && panelState !== 'pending'))) selectProgram(prog, `Channel ${slotLabel(prog)}`);
+}
+
+async function undoWrite() {
+  if (!lastWrite) return;
+  const { prog, before, version } = lastWrite, now = stored[prog - 1];
+  if (await confirmBox(`Undo the change to ${slotLabel(prog)}?`,
+    `“${patchName(now)}” will be replaced in the amp's memory by “${patchName(before)}”, which was there before.`, `Overwrite ${slotLabel(prog)}`)) {
+    writeSlotFlow({ prog, make: () => ({ patch: before, version }), expected: now, done: `${slotLabel(prog)} is back to “${patchName(before)}”.` });
+  }
+}
+
+// ---------- Save to channel ----------
+// Resolves to { prog, name, expected }, or null if cancelled.
+function pickChannel(title, name, preselect) {
+  const dlg = $('#saveDlg'), grid = $('#saveGrid'), box = $('#saveName'), go = $('#saveGo');
+  let prog = preselect || 0, result = null;
+  $('#saveTitle').textContent = title;
+  $('#saveNoBackup').hidden = !!localStorage.getItem('ft2.lastBackup');
+  box.value = name;
+  const render = () => {
+    [...grid.children].forEach((b, i) => {
+      b.classList.toggle('sel', i + 1 === prog);
+      b.setAttribute('aria-pressed', i + 1 === prog);
+    });
+    go.disabled = !prog || !box.value.trim();
+    go.textContent = prog ? `Save to ${slotLabel(prog)}` : 'Save';
+    $('#saveWhat').textContent = !prog ? 'Pick a channel to replace.'
+      : !box.value.trim() ? 'Give the sound a name.'
+      : `“${patchName(stored[prog - 1])}” in ${slotLabel(prog)} will be replaced.`;
+  };
+  grid.replaceChildren(...stored.map((p, i) => {
+    const b = document.createElement('button');
+    b.innerHTML = '<b></b>';
+    b.firstChild.textContent = slotLabel(i + 1);
+    b.append(patchName(p));
+    b.onclick = () => { prog = i + 1; render(); };
+    return b;
+  }));
+  box.oninput = render;
+  $('#saveCancel').onclick = () => dlg.close();
+  go.onclick = () => { result = { prog, name: box.value.trim(), expected: stored[prog - 1] }; dlg.close(); };
+  render();
+  dlg.showModal();
+  (preselect ? go : grid.firstChild).focus();
+  return new Promise((r) => dlg.addEventListener('close', () => r(result), { once: true }));
+}
+
+async function saveCurrentSound() {
+  const c0 = chanSeq;
+  const pick = await pickChannel('Save the current sound', $('#patchName').value.trim(), lastProg);
+  if (!pick) return;
+  writeSlotFlow({
+    prog: pick.prog, expected: pick.expected, follow: true,
+    done: `“${pick.name}” is saved in ${slotLabel(pick.prog)}.`,
+    make: async () => {
+      const d = await requestDump('edit buffer dump', 2500);
+      if (c0 !== chanSeq) throw new Error('nothing was written: the amp changed channel, so this is no longer the same sound');
+      const patch = panelState === 'pending' ? encodePatch(patchOf(d)) : patchOf(d);
+      writeName(patch, pick.name);
+      return { patch, version: d[7] };
+    },
+  });
+}
+
+// Store a library patch without disturbing the panel. Anything the patch
+// doesn't specify comes from the panel, exactly as with Play now.
+async function saveSnapshot(snap) {
+  if ($('#saveChan').disabled) { notify('err', 'The amp hasn\u2019t been read yet. Check the connection, then press Load.'); return; }
+  const pick = await pickChannel(`Save “${snap.name || 'patch'}” to a channel`, (snap.name || '').slice(0, 16), 0);
+  if (!pick) return;
+  writeSlotFlow({
+    prog: pick.prog, expected: pick.expected,
+    done: `“${pick.name}” is saved in ${slotLabel(pick.prog)}.`,
+    make: async () => {
+      const d = await requestDump('edit buffer dump', 2500);
+      const get = (key) => {
+        const v = key === 'delayTime' ? snap.delayTimeMs : snap.cc[key];
+        return v == null ? controls[key].get() : Math.max(0, Math.min(key === 'delayTime' ? 3150 : 127, +v || 0));
+      };
+      return { patch: encodePatch(patchOf(d), get, pick.name), version: d[7] };
+    },
+  });
+}
+
+// ---------- Restore all ----------
+async function restoreAll(progs) {
+  const { version, patches } = backup, seen = stored;
+  if (!await confirmBox(`Overwrite ${progs.length} channels?`,
+    `${progs.map(slotLabel).join(', ')} will be replaced by the versions in ${backup.name}. A copy of what's on the amp now is downloaded first.`, `Overwrite ${progs.length} channels`)) return;
+  if (ampBusy) { notify('err', 'Still talking to the amp. Try again in a moment.'); return; }
+  ampBusy = true;
+  renderNow(); renderRestore();
+  let sent = 0;
+  try {
+    notify('busy', 'Reading the amp first…');
+    const before = await requestDump('all-programs dump', 6000);
+    storePrograms(before);
+    if (before[7] !== version) throw new Error(`the backup is format ${version} but the amp uses ${before[7]}`);
+    if (stored.some((p, i) => !samePatch(p, seen[i]))) throw new Error('the amp\u2019s channels changed since the list was made. Check it and try again');
+    saveBlob(before, `flextone-ii-before-restore-${stamp()}.syx`);
+    lastWrite = null;
+    for (const prog of progs) {
+      if (!midiOut) throw new Error('the MIDI interface was disconnected');
+      notify('busy', `Writing ${slotLabel(prog)}, ${sent + 1} of ${progs.length}. Leave the amp on…`);
+      sendSlot(prog, patches[prog - 1], version);
+      sent++;
+      await new Promise((r) => setTimeout(r, 700));
+    }
+    notify('busy', 'Checking all 36 channels…');
+    const old = stored;
+    storePrograms(await requestDump('all-programs dump', 6000));
+    const wrong = stored.flatMap((p, i) => samePatch(p, progs.includes(i + 1) ? patches[i] : old[i]) ? [] : [slotLabel(i + 1)]);
+    if (wrong.length) throw new Error(`these channels did not come back as expected: ${wrong.join(', ')}`);
+    notify('ok', `${progs.length} channels restored and verified.`);
+  } catch (e) {
+    notify('err', sent ? `Restore problem after ${sent} of ${progs.length} channels: ${e.message}.` : `Nothing was written: ${e.message}.`);
+  } finally { ampBusy = false; renderNow(); renderRestore(); }
+  if (sent && progs.includes(lastProg) && panelState !== 'pending') selectProgram(lastProg, `Channel ${slotLabel(lastProg)}`);
+}
+
+function renderRestore() {
+  const list = $('#restoreList'), undo = $('#undoRestore');
+  undo.hidden = !lastWrite;
+  undo.disabled = ampBusy;
+  if (lastWrite) undo.textContent = `Undo: put “${patchName(lastWrite.before)}” back in ${slotLabel(lastWrite.prog)}`;
+  list.replaceChildren();
+  if (!backup || !stored) return;
+  const diff = backup.patches.flatMap((p, i) => samePatch(p, stored[i]) ? [] : [i + 1]);
+  const head = document.createElement('div');
+  head.className = 'hint';
+  head.textContent = diff.length
+    ? `${backup.name}: ${diff.length} of 36 channels differ from the amp.`
+    : `${backup.name}: all 36 channels already match the amp.`;
+  list.appendChild(head);
+  if (diff.length > 1) {
+    const all = document.createElement('button');
+    all.className = 'danger';
+    all.textContent = `Restore all ${diff.length}…`;
+    all.disabled = ampBusy;
+    all.onclick = () => restoreAll(diff);
+    const bar = document.createElement('div');
+    bar.className = 'brow2';
+    bar.appendChild(all);
+    list.appendChild(bar);
+  }
+  for (const prog of diff) {
+    const patch = backup.patches[prog - 1], now = stored[prog - 1];
+    const row = document.createElement('div');
+    row.className = 'lpatch';
+    row.innerHTML = '<div class="t"><div class="n"></div><div class="m"></div></div><button class="danger">Restore…</button>';
+    row.querySelector('.n').textContent = `${slotLabel(prog)}  ${patchName(patch)}`;
+    row.querySelector('.m').textContent = `On the amp now: ${patchName(now)}`;
+    const btn = row.querySelector('button');
+    btn.disabled = ampBusy;
+    btn.onclick = async () => {
+      const { version } = backup;
+      if (await confirmBox(`Overwrite ${slotLabel(prog)}?`,
+        `“${patchName(now)}” will be replaced in the amp's memory by “${patchName(patch)}” from the backup.`, `Overwrite ${slotLabel(prog)}`)) {
+        writeSlotFlow({ prog, make: () => ({ patch, version }), expected: now, done: `${slotLabel(prog)} restored and verified. The other 35 channels are unchanged.` });
+      }
+    };
+    list.appendChild(row);
+  }
+}
+
+function buildRestore() {
+  const status = $('#restoreStatus');
+  $('#openBackup').onclick = () => $('#backupFile').click();
+  $('#backupFile').onchange = async () => {
+    const f = $('#backupFile').files[0];
+    $('#backupFile').value = '';
+    if (!f) return;
+    backup = null;
+    renderRestore();
+    try {
+      const parsed = parseBackup(new Uint8Array(await f.arrayBuffer()));
+      setStatus(status, 'busy', 'Comparing with the amp…');
+      storePrograms(await requestDump('all-programs dump', 6000));
+      backup = { ...parsed, name: f.name };
+      setStatus(status, '', '');
+    } catch (e) { setStatus(status, 'err', `Could not open the backup: ${e.message}.`); }
+    renderRestore();
+  };
+  $('#undoRestore').onclick = undoWrite;
+}
+
+// ---------- Patch library ----------
+// cc-snapshot-v0: { name, format, cc: { paramKey: 0-127 CC value }, delayTimeMs? }
+// Loading a snapshot only fills the panel (update() never sends MIDI).
+function applySnapshot(p) {
+  for (const [k, v] of Object.entries(p.cc || {})) if (controls[k]) controls[k].update(v);
+  if (p.delayTimeMs != null && controls.delayTime) controls.delayTime.update(p.delayTimeMs);
+  if (p.name) setName(p.name.slice(0, 16));
+  selSeq++;             // a read still in flight must not overwrite this
+  setState('pending');
+  scheduleRefresh();
+}
+function collectSnapshot() {
+  const cc = {};
+  for (const k of Object.keys(MAP.cc)) {
+    if (k === 'tapTempo' || k === 'delayTimeCoarse' || k === 'delayTimeFine') continue;
+    if (controls[k]) cc[k] = controls[k].get();
+  }
+  return {
+    name: $('#patchName').value,
+    description: '',
+    format: 'cc-snapshot-v0',
+    cc,
+    delayTimeMs: controls.delayTime ? controls.delayTime.get() : undefined,
+    exported: new Date().toISOString(),
+  };
+}
+const repoPatchCache = {};
+async function fetchRepoPatch(file) {
+  if (!repoPatchCache[file]) {
+    const r = await fetch(`../patches/${file}`);
+    if (!r.ok) throw new Error(`${file}: HTTP ${r.status}`);
+    repoPatchCache[file] = await r.json();
+  }
+  return repoPatchCache[file];
+}
+async function withRepoPatch(file, use) {
+  let p;
+  try { p = await fetchRepoPatch(file); }
+  catch (e) { notify('err', `Could not open the patch: ${e.message}`); return; }
+  use(p);
+}
+function playSnapshot(p) {
+  if (ampBusy) { notify('err', 'Still talking to the amp. Try again in a moment.'); return; }
+  applySnapshot(p);
+  if (midiOut && sysexOK) sendPanelFlow();
+  else notify('err', 'No amp connected. The patch is on the Amp tab, but nothing is playing it.');
+}
+function libRow(title, meta, tipKey, onPlay, onSave, onDelete) {
+  const row = document.createElement('div');
+  row.className = 'lpatch';
+  if (tipKey) row.dataset.tipkey = tipKey;
+  row.innerHTML = '<div class="t"><div class="n"></div><div class="m"></div></div>';
+  row.querySelector('.n').textContent = title;
+  row.querySelector('.m').textContent = meta;
+  const mk = (txt, fn, cls) => {
+    const b = document.createElement('button');
+    b.textContent = txt;
+    if (cls) b.className = cls;
+    b.onclick = fn;
+    row.appendChild(b);
+  };
+  mk('Play now', onPlay);
+  mk('Save to channel…', onSave);
+  if (onDelete) mk('✕', onDelete);
+  return row;
+}
+function getUserPatches() {
+  try { return JSON.parse(localStorage.getItem('ft2.userPatches') || '[]'); }
+  catch { return []; }
+}
+function renderUserPatches() {
+  const el = $('#userPatches');
+  const list = getUserPatches();
+  el.innerHTML = list.length ? '' : '<div class="hint" style="margin:0.2rem 0">None yet — keep a copy of the current sound and it will be listed here.</div>';
+  list.forEach((p, i) => {
+    el.appendChild(libRow(
+      p.name || '(unnamed)',
+      `saved ${new Date(p.savedAt).toLocaleDateString()}`,
+      null,
+      () => playSnapshot(p),
+      () => saveSnapshot(p),
+      () => {
+        const l = getUserPatches();
+        l.splice(i, 1);
+        localStorage.setItem('ft2.userPatches', JSON.stringify(l));
+        renderUserPatches();
+      }
+    ));
+  });
+}
+async function buildLibrary() {
+  $('#saveUserPatch').onclick = () => {
+    const snap = collectSnapshot();
+    snap.savedAt = Date.now();
+    if (!snap.name.trim()) { notify('err', 'Give the sound a name first (Patch name, on the Amp tab).'); return; }
+    const list = getUserPatches();
+    list.unshift(snap);
+    localStorage.setItem('ft2.userPatches', JSON.stringify(list));
+    renderUserPatches();
+    notify('ok', `Saved “${snap.name}” to this browser.`);
+  };
+  $('#exportPatch').onclick = () => {
+    const snap = collectSnapshot();
+    const fname = (snap.name.trim() || 'flextone-patch').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '.json';
+    saveBlob(new TextEncoder().encode(JSON.stringify(snap, null, 2)), fname);
+    notify('ok', `Exported ${fname} — drop it in the repo’s patches/ folder (and index.json) to share it.`);
+  };
+  $('#importPatch').onclick = () => $('#importFile').click();
+  $('#importFile').onchange = async () => {
+    const f = $('#importFile').files[0];
+    $('#importFile').value = '';
+    if (!f) return;
+    try {
+      const p = JSON.parse(await f.text());
+      if (!p.cc || typeof p.cc !== 'object') throw new Error('no “cc” map — not a cc-snapshot patch');
+      if (p.format && p.format !== 'cc-snapshot-v0') log('in', `Import: unknown format “${p.format}” — trying anyway.`);
+      applySnapshot(p);
+      notify('ok', `Imported “${p.name || f.name}” onto the Amp tab. Press Send to hear it.`);
+    } catch (e) { notify('err', 'Import failed: ' + e.message); }
+  };
+  renderUserPatches();
+  try {
+    const r = await fetch('../patches/index.json');
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    const manifest = await r.json();
+    const el = $('#repoPatches');
+    el.innerHTML = '';
+    for (const entry of manifest.patches) {
+      const tipKey = 'lib:' + entry.file;
+      TIP_EXTRA[tipKey] = { label: entry.title, help: entry.summary, meta: `${entry.author} · ${entry.date}` };
+      el.appendChild(libRow(
+        entry.title, entry.name, tipKey,
+        () => withRepoPatch(entry.file, playSnapshot),
+        () => withRepoPatch(entry.file, saveSnapshot),
+      ));
+    }
+  } catch (e) {
+    $('#repoPatches').innerHTML = `<div class="hint">Could not load the patch list (${e.message}).</div>`;
+  }
+}
+
+Promise.all([
+  fetch('../data/midi-map.json').then((r) => r.json()),
+  fetch('../data/skins.json').then((r) => r.ok ? r.json() : null).catch(() => null),
+])
+  .then(([m, s]) => {
+    MAP = m;
+    if (s) {
+      SKINS = s;
+      for (const [k, f] of Object.entries(s.families)) f.models.forEach((cc) => MODEL2FAM[cc] = k);
+    }
+    buildModelBar(); buildAmpPanel(); buildDeepEdit(); buildBackup(); buildRestore(); loadCachedStored(); buildTopBar(); buildLibrary();
+    scheduleRefresh();
+    initMIDI();
+  })
+  .catch((e) => setConn('err', 'Error', `The app could not start (${e.message}). Reload the page. If you run it yourself, serve the folder above web/, not web/ itself.`));
+</script>
+</body>
+</html>

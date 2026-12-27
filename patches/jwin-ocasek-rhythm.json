@@ -1,0 +1,45 @@
+{
+  "name": "OCASEK RHYTHM 78",
+  "description": "Ric Ocasek's rhythm tone, The Cars — 'Just What I Needed' (1978). Pink Fender Jazzmaster (his favorite, all over the debut record) into an Ampeg V-4 head, picked for its adjustable midrange. Percussive palm-muted eighth-note chug: dry, bright, mid-present, only lightly overdriven — the grit comes from pick attack, not gain.",
+  "format": "cc-snapshot-v0",
+  "cc": {
+    "ampModel": 6,
+    "drive": 45,
+    "bass": 50,
+    "mid": 80,
+    "treble": 78,
+    "presence": 60,
+    "channelVolume": 92,
+    "brightSwitch": 127,
+    "distortionBoost": 0,
+    "volumeBoost": 0,
+    "presenceBump": 0,
+    "gateEnable": 0,
+    "cabinetType": 13,
+    "airLevel": 55,
+    "effectSelect": 10,
+    "effectTweak": 0,
+    "chorusEnable": 0,
+    "delayEnable": 0,
+    "reverbEnable": 127,
+    "reverbType": 127,
+    "reverbDecay": 30,
+    "reverbTone": 85,
+    "reverbDiffusion": 75,
+    "reverbDensity": 75,
+    "reverbLevel": 14,
+    "wahEnable": 0
+  },
+  "mappingNotes": [
+    "Amp: Tweed Blues (6, '59 Fender Bassman) rather than a Marshall model — a V-4 pushed by low-output single coils stays open and un-compressed; the Bassman voice gets that better than a Plexi. Alternate: Brit Blues (10, JTM-45 — itself a Bassman derivative) for slightly more grind.",
+    "Deliberately the opposite pole from the Easton patch: drive 45 not 60, dry (no chorus), reverb barely on. The chug's aggression is right-hand palm-mute technique, not distortion — if it sounds too clean while strumming open, that's correct; dig in.",
+    "Bright switch ON to approximate Jazzmaster single-coil top end on a humbucker guitar. Playing an actual single-coil guitar? Turn it off and pull treble back to ~70.",
+    "Mid 80 honors why Ocasek bought a V-4 at all: the adjustable midrange. Don't scoop this patch.",
+    "Same-room realism: A.I.R. 55 and a whisper of hall so it sits in the same acoustic space as the JWIN lead patch when A/B'd."
+  ],
+  "sources": [
+    "https://equipboard.com/pros/ric-ocasek",
+    "https://equipboard.com/albums/the-cars-the-cars",
+    "https://uniqueguitar.blogspot.com/2019/09/ric-ocasek-of-the-cars-dead-at-75-his-life.html"
+  ]
+}

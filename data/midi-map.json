@@ -1,0 +1,876 @@
+{
+  "device": "Line 6 Flextone II",
+  "midiChannel": 1,
+  "sources": [
+    "docs/line6-flextone-ii-manual.pdf (Appendix C & D)",
+    "docs/line6-flextone-ii-sysex-spec.pdf"
+  ],
+  "sysex": {
+    "manufacturerId": [
+      0,
+      1,
+      12
+    ],
+    "podId": 1,
+    "notes": "F0 00 01 0C 01 <opcode> <data> F7. Dumps are high-low nibblized: each data byte sent as two bytes carrying the high and low nibble. Patch = 71 bytes. Hardware-verified 2026-07-17: dumps are NOT padded despite spec claims — edit-buffer dump = 142 nibbles (151-byte message), all-programs dump = 2556 bytes = 5112 nibbles (5121-byte message, patch stride 71). Version byte 0; a mismatched version byte means the patch is silently rejected. Bytes 55-70 of each patch are a 16-char ASCII program name, invisible on the amp.",
+    "opcodes": {
+      "dumpRequest": 0,
+      "dump": 1
+    },
+    "dumpTypes": {
+      "programPatch": 0,
+      "editBuffer": 1,
+      "allPrograms": 2
+    }
+  },
+  "cc": {
+    "ampModel": {
+      "cc": 12,
+      "type": "enum",
+      "min": 0,
+      "max": 31,
+      "enumRef": "ampModels",
+      "label": "Amp Model",
+      "help": "Which of the 32 amp models you're playing through. Changing it auto-loads that model's whole setup — drive, tone, cab, reverb type — except in Manual Mode."
+    },
+    "drive": {
+      "cc": 13,
+      "type": "continuous",
+      "label": "Drive",
+      "help": "Preamp gain — how hard the virtual amp is pushed. On Line 6 Layer this becomes a blend between the clean and drive layers."
+    },
+    "drive2": {
+      "cc": 20,
+      "type": "continuous",
+      "label": "Drive 2",
+      "note": "Only when amp model is Line 6 Layer",
+      "help": "Gain of the drive layer. Only active on Line 6 Layer, where the main Drive knob blends the clean and drive layers."
+    },
+    "bass": {
+      "cc": 14,
+      "type": "continuous",
+      "label": "Bass",
+      "help": "Low-frequency tone control, voiced differently per amp model."
+    },
+    "mid": {
+      "cc": 15,
+      "type": "continuous",
+      "label": "Mid",
+      "help": "Midrange tone control, voiced differently per amp model."
+    },
+    "treble": {
+      "cc": 16,
+      "type": "continuous",
+      "label": "Treble",
+      "help": "High-frequency tone control, voiced differently per amp model."
+    },
+    "presence": {
+      "cc": 21,
+      "type": "continuous",
+      "label": "Presence",
+      "note": "Only on amp models that support it",
+      "help": "Upper-treble sheen in the power-amp voicing. Available on every amp model."
+    },
+    "brightSwitch": {
+      "cc": 73,
+      "type": "switch",
+      "label": "Bright Switch",
+      "note": "Only on amp models that support it",
+      "help": "Extra top-end sparkle, like the bright switch on the original amps. Only models based on bright-switch amps respond."
+    },
+    "channelVolume": {
+      "cc": 17,
+      "type": "continuous",
+      "label": "Channel Volume",
+      "help": "This sound's overall level — use it to balance patches against each other. (Master Volume is analog: no MIDI control.)"
+    },
+    "distortionBoost": {
+      "cc": 25,
+      "type": "switch",
+      "label": "Distortion Boost",
+      "note": "Adds preset amount of drive",
+      "help": "Adds a preset chunk of extra drive. On the amp: hold TAP and turn Drive past noon."
+    },
+    "volumeBoost": {
+      "cc": 26,
+      "type": "switch",
+      "label": "Volume Boost",
+      "note": "+4dB channel volume",
+      "help": "A +4 dB level lift — a solo boost. On the amp: hold TAP and turn Chan Vol past noon."
+    },
+    "presenceBump": {
+      "cc": 27,
+      "type": "switch",
+      "label": "Presence Bump",
+      "help": "A preset presence lift. On the amp: hold TAP and turn Treble past noon."
+    },
+    "gateEnable": {
+      "cc": 22,
+      "type": "switch",
+      "label": "Noise Gate",
+      "help": "Noise gate on/off. On the amp: hold TAP and turn Reverb past noon."
+    },
+    "gateThreshold": {
+      "cc": 23,
+      "type": "continuous",
+      "label": "Gate Threshold",
+      "note": "0 = -96dB, 127 = 0dB",
+      "hidden": true,
+      "help": "Signal level below which the gate closes. 0 = −96 dB (always open) up to 127 = 0 dB."
+    },
+    "gateDecay": {
+      "cc": 24,
+      "type": "continuous",
+      "label": "Gate Decay",
+      "note": "8.1ms to 159ms",
+      "hidden": true,
+      "help": "How quickly the gate fades the signal once closed: 8.1 ms up to 159 ms."
+    },
+    "effectSelect": {
+      "cc": 19,
+      "type": "enum",
+      "min": 0,
+      "max": 15,
+      "enumRef": "effects",
+      "label": "Effect",
+      "help": "One of 16 effect setups. Values follow the official sysex spec (Bypass = 10) — verified on this amp's hardware."
+    },
+    "effectTweak": {
+      "cc": 1,
+      "type": "continuous",
+      "label": "Effect Tweak",
+      "help": "The amp's chameleon knob: adjusts the key parameter of whichever effect is selected."
+    },
+    "delayEnable": {
+      "cc": 28,
+      "type": "switch",
+      "label": "Delay",
+      "help": "Delay block on/off."
+    },
+    "delayTimeCoarse": {
+      "cc": 30,
+      "type": "continuous",
+      "label": "Delay Time (coarse)",
+      "note": "14-bit with CC62; time = 14-bit value * 6 samples @ 31.2kHz, 0-3150ms",
+      "hidden": true,
+      "help": "Coarse half of the 14-bit delay time (pairs with CC 62). The app's Delay Time slider drives both."
+    },
+    "delayTimeFine": {
+      "cc": 62,
+      "type": "continuous",
+      "label": "Delay Time (fine)",
+      "hidden": true,
+      "help": "Fine half of the 14-bit delay time (pairs with CC 30)."
+    },
+    "delayFeedback": {
+      "cc": 32,
+      "type": "continuous",
+      "label": "Delay Repeats",
+      "help": "How many repeats the delay makes. On the amp: hold TAP and turn Bass."
+    },
+    "delayLevel": {
+      "cc": 34,
+      "type": "continuous",
+      "label": "Delay Level",
+      "help": "Volume of the delay repeats. On the amp: hold TAP and turn Mid."
+    },
+    "reverbEnable": {
+      "cc": 36,
+      "type": "switch",
+      "label": "Reverb",
+      "help": "Reverb on/off."
+    },
+    "reverbType": {
+      "cc": 37,
+      "type": "switch",
+      "label": "Reverb Type",
+      "offLabel": "Spring",
+      "onLabel": "Hall",
+      "hidden": true,
+      "help": "Chooses the spring or hall reverb algorithm."
+    },
+    "reverbDecay": {
+      "cc": 38,
+      "type": "continuous",
+      "label": "Reverb Decay",
+      "hidden": true,
+      "help": "How long the reverb tail rings."
+    },
+    "reverbTone": {
+      "cc": 39,
+      "type": "continuous",
+      "label": "Reverb Tone",
+      "hidden": true,
+      "help": "Darker to brighter reverb tail."
+    },
+    "reverbDiffusion": {
+      "cc": 40,
+      "type": "continuous",
+      "label": "Reverb Diffusion",
+      "hidden": true,
+      "help": "How smeared the reflections are — low is grainy, high is smooth."
+    },
+    "reverbDensity": {
+      "cc": 41,
+      "type": "continuous",
+      "label": "Reverb Density",
+      "hidden": true,
+      "help": "Thickness of the reverb tail."
+    },
+    "reverbLevel": {
+      "cc": 18,
+      "type": "continuous",
+      "label": "Reverb Level",
+      "help": "How much reverb is mixed into this sound."
+    },
+    "compressionRatio": {
+      "cc": 42,
+      "type": "enum",
+      "min": 0,
+      "max": 127,
+      "label": "Compression Ratio",
+      "note": "0-21=off, 22-44=1.4:1, 45-67=2:1, 68-90=3:1, 91-113=6:1, 114-127=inf:1",
+      "hidden": true,
+      "help": "How hard the compressor squeezes: off, 1.4:1, 2:1, 3:1, 6:1, or ∞:1 (limiting)."
+    },
+    "wahEnable": {
+      "cc": 43,
+      "type": "switch",
+      "label": "Wah",
+      "help": "Wah filter on/off (normally driven by a Floor Board pedal)."
+    },
+    "wahPosition": {
+      "cc": 4,
+      "type": "continuous",
+      "label": "Wah Position",
+      "help": "The wah pedal's position, heel to toe."
+    },
+    "wahBottomFreq": {
+      "cc": 44,
+      "type": "continuous",
+      "label": "Wah Bottom Freq",
+      "hidden": true,
+      "help": "Frequency at the heel end of the wah sweep."
+    },
+    "wahTopFreq": {
+      "cc": 45,
+      "type": "continuous",
+      "label": "Wah Top Freq",
+      "hidden": true,
+      "help": "Frequency at the toe end of the wah sweep."
+    },
+    "volumePedal": {
+      "cc": 7,
+      "type": "continuous",
+      "label": "Volume Pedal",
+      "help": "Volume pedal position, heel to toe."
+    },
+    "volumePedalMin": {
+      "cc": 46,
+      "type": "continuous",
+      "label": "Volume Pedal Minimum",
+      "hidden": true,
+      "help": "Volume at the pedal's heel — set above zero so backing off never goes fully silent."
+    },
+    "volumePedalPosition": {
+      "cc": 47,
+      "type": "switch",
+      "label": "Volume Pedal Position",
+      "offLabel": "Pre Tube Drive",
+      "onLabel": "Post Tube Drive",
+      "hidden": true,
+      "help": "Where the volume pedal sits in the chain: before or after the tube drive stage."
+    },
+    "volumeSwellEnable": {
+      "cc": 48,
+      "type": "switch",
+      "label": "Volume Swell",
+      "hidden": true,
+      "help": "Automatic volume swell — fades in each note's attack, violin style."
+    },
+    "volumeSwellRamp": {
+      "cc": 49,
+      "type": "continuous",
+      "label": "Swell Ramp Time",
+      "hidden": true,
+      "help": "How long each swell takes to bloom."
+    },
+    "chorusEnable": {
+      "cc": 50,
+      "type": "switch",
+      "label": "Chorus/Rotary/Tremolo",
+      "help": "Master switch for the whole chorus / flanger / rotary / tremolo block."
+    },
+    "chorusSpeed": {
+      "cc": 51,
+      "type": "continuous",
+      "label": "Chorus/Flange Speed",
+      "hidden": true,
+      "help": "LFO period for chorus/flange — the value is the cycle length (value × 50 ms), so bigger numbers are slower."
+    },
+    "chorusDepth": {
+      "cc": 52,
+      "type": "continuous",
+      "label": "Chorus/Flange Depth",
+      "hidden": true,
+      "help": "How far the chorus/flange sweeps."
+    },
+    "chorusFeedback": {
+      "cc": 53,
+      "type": "continuous",
+      "label": "Chorus/Flange Feedback",
+      "note": "0-63 negative, 64-127 positive",
+      "hidden": true,
+      "help": "Resonance of the effect. 0–63 is negative (inverted), 64–127 positive — 64 is neutral."
+    },
+    "chorusPreDelay": {
+      "cc": 54,
+      "type": "continuous",
+      "label": "Chorus/Flange Pre-Delay",
+      "note": "1-780 samples @31.2kHz = MIDI*256/42",
+      "hidden": true,
+      "help": "Delay before the modulated signal — sets the flavor from lush chorus toward slapback."
+    },
+    "rotaryCurrentSpeed": {
+      "cc": 55,
+      "type": "switch",
+      "label": "Rotary Speed",
+      "offLabel": "Slow",
+      "onLabel": "Fast",
+      "hidden": true,
+      "help": "Which rotor speed is active right now — slow or fast, like a Leslie's brake switch."
+    },
+    "rotaryFastSpeed": {
+      "cc": 56,
+      "type": "continuous",
+      "label": "Rotary Fast Rate",
+      "note": "period ms = MIDI*22+100",
+      "hidden": true,
+      "help": "Rotation period in fast mode (value × 22 + 100 ms — bigger is slower)."
+    },
+    "rotarySlowSpeed": {
+      "cc": 57,
+      "type": "continuous",
+      "label": "Rotary Slow Rate",
+      "note": "period ms = MIDI*22+100",
+      "hidden": true,
+      "help": "Rotation period in slow mode (value × 22 + 100 ms — bigger is slower)."
+    },
+    "tremoloSpeed": {
+      "cc": 58,
+      "type": "continuous",
+      "label": "Tremolo Speed",
+      "note": "period ms = MIDI*25",
+      "hidden": true,
+      "help": "Tremolo period (value × 25 ms) — bigger numbers are slower."
+    },
+    "tremoloDepth": {
+      "cc": 59,
+      "type": "continuous",
+      "label": "Tremolo Depth",
+      "hidden": true,
+      "help": "How deeply the tremolo pulses the volume."
+    },
+    "cabinetType": {
+      "cc": 71,
+      "type": "enum",
+      "min": 0,
+      "max": 15,
+      "enumRef": "cabinets",
+      "label": "Cabinet",
+      "help": "Which speaker cabinet is simulated. On the amp: hold TAP and turn Effects."
+    },
+    "airLevel": {
+      "cc": 72,
+      "type": "continuous",
+      "label": "A.I.R. Level",
+      "note": "Direct-out ambience; not documented in the manual's CC appendix",
+      "hidden": true,
+      "help": "A.I.R. ambience on the direct outs — room feel without a mic. Completely undocumented on the amp itself: this parameter exists only over MIDI."
+    },
+    "tapTempo": {
+      "cc": 64,
+      "type": "trigger",
+      "label": "Tap Tempo",
+      "note": "Send 64-127 for one tap",
+      "help": "One tap of the tempo button. Chorus/flange taps at 2× effect speed; tremolo taps at ½ speed."
+    }
+  },
+  "ampModels": [
+    {
+      "cc": 0,
+      "name": "Tube Preamp",
+      "basedOn": "Tube instrument preamp"
+    },
+    {
+      "cc": 1,
+      "name": "Line 6 Clean",
+      "basedOn": "Line 6 21st Century Clean",
+      "bright": true
+    },
+    {
+      "cc": 2,
+      "name": "Line 6 Crunch",
+      "basedOn": "Line 6 Thick Grindage",
+      "bright": true
+    },
+    {
+      "cc": 3,
+      "name": "Line 6 Drive",
+      "basedOn": "Line 6 Industrial Strength OD",
+      "bright": true
+    },
+    {
+      "cc": 4,
+      "name": "Line 6 Layer",
+      "basedOn": "Line 6 Clean meets Psychotic Drive",
+      "drive2": true,
+      "bright": true
+    },
+    {
+      "cc": 5,
+      "name": "Small Tweed",
+      "basedOn": "'52 Fender Tweed Deluxe"
+    },
+    {
+      "cc": 6,
+      "name": "Tweed Blues",
+      "basedOn": "'59 Fender Bassman"
+    },
+    {
+      "cc": 7,
+      "name": "Black Panel",
+      "basedOn": "'65 Fender Deluxe"
+    },
+    {
+      "cc": 8,
+      "name": "Modern Class A",
+      "basedOn": "'96 Matchless Chieftain"
+    },
+    {
+      "cc": 9,
+      "name": "Brit Class A",
+      "basedOn": "'63 Vox AC30 Top Boost"
+    },
+    {
+      "cc": 10,
+      "name": "Brit Blues",
+      "basedOn": "'65 Marshall JTM-45",
+      "bright": true
+    },
+    {
+      "cc": 11,
+      "name": "Brit Classic",
+      "basedOn": "'68 Marshall Plexi 50W"
+    },
+    {
+      "cc": 12,
+      "name": "Brit Hi Gain",
+      "basedOn": "'90 Marshall JCM-800"
+    },
+    {
+      "cc": 13,
+      "name": "Rectified",
+      "basedOn": "'94 Mesa Dual Rectifier Tremoverb"
+    },
+    {
+      "cc": 14,
+      "name": "Modern Hi Gain",
+      "basedOn": "'89 Soldano X88R"
+    },
+    {
+      "cc": 15,
+      "name": "Fuzz Box",
+      "basedOn": "'60s Arbiter Fuzz Face"
+    },
+    {
+      "cc": 16,
+      "name": "Jazz Clean",
+      "basedOn": "'87 Roland JC-120",
+      "bright": true
+    },
+    {
+      "cc": 17,
+      "name": "Boutique 1",
+      "basedOn": "Dumble Overdrive Special Clean"
+    },
+    {
+      "cc": 18,
+      "name": "Boutique 2",
+      "basedOn": "Dumble Overdrive Special Drive"
+    },
+    {
+      "cc": 19,
+      "name": "Brit Class A 2",
+      "basedOn": "'60 Vox AC30 non-Top Boost"
+    },
+    {
+      "cc": 20,
+      "name": "Brit Class A 3",
+      "basedOn": "'60 Vox AC15"
+    },
+    {
+      "cc": 21,
+      "name": "Small Tweed 2",
+      "basedOn": "'60 Fender Tweed Champ"
+    },
+    {
+      "cc": 22,
+      "name": "Black Panel 2",
+      "basedOn": "'65 Fender Blackface Twin",
+      "bright": true
+    },
+    {
+      "cc": 23,
+      "name": "Boutique 3",
+      "basedOn": "Budda Twinmaster head"
+    },
+    {
+      "cc": 24,
+      "name": "California Crunch 1",
+      "basedOn": "'85 Mesa Mark IIc+ Clean",
+      "bright": true
+    },
+    {
+      "cc": 25,
+      "name": "California Crunch 2",
+      "basedOn": "'85 Mesa Mark IIc+ Drive"
+    },
+    {
+      "cc": 26,
+      "name": "Rectified 2",
+      "basedOn": "'95 Mesa Dual Rectifier Head"
+    },
+    {
+      "cc": 27,
+      "name": "Modern Hi Gain 2",
+      "basedOn": "'89 Soldano SLO"
+    },
+    {
+      "cc": 28,
+      "name": "Line 6 Twang",
+      "basedOn": "Fender Deluxe/Bassman, extended tone range"
+    },
+    {
+      "cc": 29,
+      "name": "Line 6 Crunch 2",
+      "basedOn": "'68 Marshall Plexi, extended tone range"
+    },
+    {
+      "cc": 30,
+      "name": "Line 6 Blues",
+      "basedOn": "JTM-45 meets Budda Twinmaster meets Line 6"
+    },
+    {
+      "cc": 31,
+      "name": "Line 6 Insane",
+      "basedOn": "Way too many hours of shredding"
+    }
+  ],
+  "cabinets": [
+    {
+      "cc": 0,
+      "name": "1x8 '60 Fender Tweed Champ"
+    },
+    {
+      "cc": 1,
+      "name": "1x12 '52 Fender Tweed Deluxe"
+    },
+    {
+      "cc": 2,
+      "name": "1x12 '60 Vox AC15"
+    },
+    {
+      "cc": 3,
+      "name": "1x12 '64 Fender Blackface Deluxe"
+    },
+    {
+      "cc": 4,
+      "name": "1x12 '98 Line 6 Flextone"
+    },
+    {
+      "cc": 5,
+      "name": "2x12 '65 Fender Blackface Twin"
+    },
+    {
+      "cc": 6,
+      "name": "2x12 '67 Vox AC30"
+    },
+    {
+      "cc": 7,
+      "name": "2x12 '65 Matchless Chieftain"
+    },
+    {
+      "cc": 8,
+      "name": "2x12 '98 Line 6 Custom 2x12"
+    },
+    {
+      "cc": 9,
+      "name": "4x10 '59 Fender Bassman"
+    },
+    {
+      "cc": 10,
+      "name": "4x10 '98 Line 6 Custom 4x10"
+    },
+    {
+      "cc": 11,
+      "name": "4x12 '96 Marshall with V30s"
+    },
+    {
+      "cc": 12,
+      "name": "4x12 '78 Marshall with stock 70s"
+    },
+    {
+      "cc": 13,
+      "name": "4x12 '97 Marshall with Greenbacks"
+    },
+    {
+      "cc": 14,
+      "name": "4x12 '98 Line 6 Custom 4x12"
+    },
+    {
+      "cc": 15,
+      "name": "No Cabinet Emulation"
+    }
+  ],
+  "effects": [
+    {
+      "cc": 0,
+      "name": "Chorus 2",
+      "tap": "Chorus Speed",
+      "tweak": "Range of Choruses"
+    },
+    {
+      "cc": 1,
+      "name": "Flanger 1",
+      "tap": "Flanger Speed",
+      "tweak": "Range of Flangers"
+    },
+    {
+      "cc": 2,
+      "name": "Rotary Speaker",
+      "tap": "Rotary Speed",
+      "tweak": "Depth"
+    },
+    {
+      "cc": 3,
+      "name": "Flanger 2",
+      "tap": "Flanger Speed",
+      "tweak": "Range of Flangers"
+    },
+    {
+      "cc": 4,
+      "name": "Delay / Chorus 1",
+      "tap": "Delay Speed",
+      "tweak": "Range of Choruses"
+    },
+    {
+      "cc": 5,
+      "name": "Delay / Tremolo",
+      "tap": "Delay Speed",
+      "tweak": "Range of Tremolos"
+    },
+    {
+      "cc": 6,
+      "name": "Delay",
+      "tap": "Delay Speed",
+      "tweak": "Delay Level"
+    },
+    {
+      "cc": 7,
+      "name": "Delay / Compressor",
+      "tap": "Delay Speed",
+      "tweak": "Compression Ratio"
+    },
+    {
+      "cc": 8,
+      "name": "Chorus 1",
+      "tap": "Chorus Speed",
+      "tweak": "Range of Choruses"
+    },
+    {
+      "cc": 9,
+      "name": "Tremolo",
+      "tap": "Tremolo Speed",
+      "tweak": "Depth"
+    },
+    {
+      "cc": 10,
+      "name": "Bypass"
+    },
+    {
+      "cc": 11,
+      "name": "Compressor",
+      "tweak": "Ratio"
+    },
+    {
+      "cc": 12,
+      "name": "Delay / Chorus 2",
+      "tap": "Delay Speed",
+      "tweak": "Range of Choruses"
+    },
+    {
+      "cc": 13,
+      "name": "Delay / Flanger 1",
+      "tap": "Delay Speed",
+      "tweak": "Range of Flangers"
+    },
+    {
+      "cc": 14,
+      "name": "Delay / Swell",
+      "tap": "Delay Speed",
+      "tweak": "Swell Attack Speed"
+    },
+    {
+      "cc": 15,
+      "name": "Delay / Flanger 2",
+      "tap": "Delay Speed",
+      "tweak": "Range of Flangers"
+    }
+  ],
+  "programChanges": {
+    "manualMode": 0,
+    "tuner": 37,
+    "note": "Programs 1-36 select Bank 1-9, Channel A-D in order: program = (bank-1)*4 + channel(A=1..D=4)"
+  },
+  "fxUnion": {
+    "verified": "2026-07-17 hardware calibration (CC sweep vs edit-buffer dumps)",
+    "notes": "Patch bytes 48-54; layout depends on effect select (byte 46 / CC 19). All multi-byte words big-endian (MSB in lower byte). Unused union bytes are don't-care but must be sent.",
+    "layouts": {
+      "chorusFlanger": {
+        "effects": [
+          0,
+          1,
+          3,
+          4,
+          8,
+          12,
+          13,
+          15
+        ],
+        "speed": {
+          "cc": 51,
+          "bytes": [
+            48,
+            49
+          ],
+          "unit": "ms period",
+          "fromCC": "cc*50, floor 200",
+          "toCC": "round(ms/50)"
+        },
+        "depth": {
+          "cc": 52,
+          "bytes": [
+            50,
+            51
+          ],
+          "unit": "samples@31.2kHz",
+          "fromCC": "cc*256/104, max 312",
+          "toCC": "round(samples*104/256)"
+        },
+        "feedback": {
+          "cc": 53,
+          "bytes": [
+            52
+          ],
+          "unit": "raw CC",
+          "notes": "0-63 negative (max->min), 64-127 positive (min->max)"
+        },
+        "preDelay": {
+          "cc": 54,
+          "bytes": [
+            53,
+            54
+          ],
+          "unit": "samples@31.2kHz",
+          "fromCC": "cc*256/42, floor 1",
+          "toCC": "round(samples*42/256)"
+        }
+      },
+      "rotary": {
+        "effects": [
+          2
+        ],
+        "currentSpeed": {
+          "cc": 55,
+          "bytes": [
+            48
+          ],
+          "unit": "flag",
+          "notes": "0 slow / 1 fast"
+        },
+        "fastSpeed": {
+          "cc": 56,
+          "bytes": [
+            49,
+            50
+          ],
+          "unit": "ms period",
+          "fromCC": "cc*22+100",
+          "toCC": "round((ms-100)/22)"
+        },
+        "slowSpeed": {
+          "cc": 57,
+          "bytes": [
+            51,
+            52
+          ],
+          "unit": "ms period",
+          "fromCC": "cc*22+100",
+          "toCC": "round((ms-100)/22)"
+        },
+        "quirk": "Sending fast-speed CC 56 also overwrites slow bytes 51-52 in the edit buffer (firmware quirk); set slow first, then fast, and verify by reading back."
+      },
+      "tremolo": {
+        "effects": [
+          5,
+          9
+        ],
+        "speed": {
+          "cc": 58,
+          "bytes": [
+            48,
+            49
+          ],
+          "unit": "ms period",
+          "fromCC": "cc*25, floor 150",
+          "toCC": "round(ms/25)"
+        },
+        "depth": {
+          "cc": 59,
+          "bytes": [
+            50
+          ],
+          "unit": "raw CC"
+        }
+      },
+      "swell": {
+        "effects": [
+          14
+        ],
+        "attack": {
+          "cc": 49,
+          "bytes": [
+            48
+          ],
+          "unit": "0-63",
+          "fromCC": "cc/2"
+        }
+      },
+      "compressor": {
+        "effects": [
+          7,
+          11
+        ],
+        "ratio": {
+          "cc": 42,
+          "bytes": [
+            48
+          ],
+          "unit": "0-5",
+          "fromCC": "cc/22"
+        }
+      }
+    }
+  }
+}

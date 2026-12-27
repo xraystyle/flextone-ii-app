@@ -1,0 +1,49 @@
+{
+  "name": "JUST WHAT I NEED",
+  "description": "Elliot Easton, The Cars — 'Just What I Needed' (1978, AIR Studios, Roy Thomas Baker). '77 Les Paul Standard with DiMarzio Super Distortions into an Ampeg head (V-2/V-4 family) on a Marshall 4x12. Triple-mic'd in a big room (close / 3 ft / far room); solo double-tracked at slightly varied speed for a natural chorus shimmer; Roland Chorus Ensemble used across the album. Tight, bright, midrangey crunch — loud amp, not high gain.",
+  "format": "cc-snapshot-v0",
+  "cc": {
+    "ampModel": 11,
+    "drive": 60,
+    "bass": 55,
+    "mid": 75,
+    "treble": 80,
+    "presence": 75,
+    "channelVolume": 92,
+    "brightSwitch": 0,
+    "distortionBoost": 0,
+    "volumeBoost": 0,
+    "presenceBump": 0,
+    "gateEnable": 0,
+    "cabinetType": 13,
+    "airLevel": 60,
+    "effectSelect": 0,
+    "effectTweak": 40,
+    "chorusEnable": 127,
+    "chorusSpeed": 30,
+    "chorusDepth": 18,
+    "chorusFeedback": 64,
+    "chorusPreDelay": 60,
+    "delayEnable": 0,
+    "reverbEnable": 127,
+    "reverbType": 127,
+    "reverbDecay": 35,
+    "reverbTone": 90,
+    "reverbDiffusion": 80,
+    "reverbDensity": 80,
+    "reverbLevel": 26,
+    "wahEnable": 0
+  },
+  "mappingNotes": [
+    "Amp: no Ampeg model exists on the Flextone. A cranked V-4 sits between Fender headroom and Marshall grind; Brit Classic (11, '68 Plexi 50W) at drive 60 is the closest voice. Alternates: Brit Blues (10, JTM-45) for a rounder take, or Tweed Blues (6, Bassman) for the American-voiced end of the Ampeg spectrum.",
+    "Cab: 4x12 Greenbacks (13) — the real signal hit a Marshall cab regardless of head.",
+    "Chorus 2 subtle (speed 30 ≈ 0.7 Hz, depth 18, pre-delay 60 ≈ 12 ms): stands in for both the Roland Chorus Ensemble and Baker's varispeed double-tracking shimmer.",
+    "A.I.R. 60 + low hall reverb (level 26, decay 35): the three-mic big-room sound is a defining part of the record — this patch is 'roomier' than a typical crunch patch on purpose.",
+    "Guitar side: hot bridge humbucker (Super Distortions are high-output); dig in with tight palm mutes for the rhythm chug. Roll chorus off (CC 50) if it smears the verse riff — the record's rhythm track is drier than the solo."
+  ],
+  "sources": [
+    "https://www.guitarplayer.com/guitarists/elliot-easton-the-guitars-behind-the-cars-hits",
+    "https://equipboard.com/albums/the-cars-the-cars",
+    "https://www.guitarworld.com/artists/elliot-eastons-guide-cars-discography"
+  ]
+}

@@ -1,0 +1,220 @@
+{
+  "comment": "Per-amp-model skins. Keyed by visual family; models[] lists amp-model CC values (CC 12). face.* styles the amp-panel replica; app.* retints the whole app's CSS vars (accent2 stays green everywhere — it is the app's semantic ok/active color). Researched + owner-verified 2026-07-18 (see Skin Explorations).",
+  "families": {
+    "line6": {
+      "name": "Line 6 / Flextone family",
+      "models": [0, 1, 2, 3, 4, 30, 31],
+      "app": { "bg": "#17150f", "panel": "#24211c", "panel2": "#2c2822", "border": "#3a352c", "accent": "#d4a24e", "accent2": "#7fb069", "text": "#e8e2d5", "dim": "#9a917f" },
+      "face": {
+        "background": "linear-gradient(180deg, #1b1b1b, #101010 30%, #0a0a0a)",
+        "boxShadow": "0 4px 18px rgba(0,0,0,0.5), inset 0 1px 0 #333",
+        "labelColor": "#cfc8b8", "numColor": "#b8b09c",
+        "knob": { "bg": "radial-gradient(circle at 35% 30%, #3a3a3a, #1c1c1c 60%, #000)", "border": "2px solid #000", "ptr": "#f5f0e0" },
+        "logo": { "text": "FLEXTONE II", "css": "font: 700 13px 'Arial Narrow', sans-serif; color: #c8c2b2; letter-spacing: 0.14em;" }
+      }
+    },
+    "tweed": {
+      "name": "Fender Tweed",
+      "models": [5, 21, 6, 28],
+      "app": { "bg": "#1a150b", "panel": "#251d0f", "panel2": "#2f2614", "border": "#4a3c20", "accent": "#c9a15c", "accent2": "#7fb069", "text": "#ece2cc", "dim": "#a3947a" },
+      "face": {
+        "background": "repeating-linear-gradient(45deg, #c9a15c 0 5px, #a8813c 5px 7px, #dab473 7px 12px, #b8905a 12px 14px)",
+        "boxShadow": "0 4px 18px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,240,200,0.5)",
+        "labelColor": "#4a3416", "numColor": "#5c451f",
+        "knob": { "bg": "radial-gradient(circle at 38% 30%, #f5ecd4, #d9c9a2 55%, #a08654)", "border": "1px solid #6b5330", "ptr": "#4a3416" },
+        "logo": { "text": "Tweed", "css": "font: italic 700 20px Georgia, serif; color: #4a3416;" },
+        "grille": { "bg": "repeating-linear-gradient(90deg, #52281f 0 3px, #3d1c15 3px 6px), repeating-linear-gradient(0deg, rgba(0,0,0,0.35) 0 2px, transparent 2px 5px), #4a241b", "border": "2px solid #7a5c34" },
+        "grillePos": "bottom"
+      }
+    },
+    "blackface": {
+      "name": "Fender Blackface",
+      "models": [7, 22],
+      "app": { "bg": "#101113", "panel": "#191b1e", "panel2": "#22242a", "border": "#34373e", "accent": "#a9c0d4", "accent2": "#7fb069", "text": "#e2e6ea", "dim": "#8d949d" },
+      "face": {
+        "background": "linear-gradient(180deg, #1a1a1a, #0e0e0e)",
+        "borderTop": "3px solid #e8e6df",
+        "boxShadow": "0 4px 18px rgba(0,0,0,0.5)",
+        "labelColor": "#cfd6dd", "numColor": "#a9b0b8",
+        "knob": { "bg": "radial-gradient(circle at 50% 35%, #2c2c2e, #101012 70%)", "border": "1px solid #3a3a3e", "ptr": "#e8e6df" },
+        "logo": { "text": "Deluxe Reverb", "css": "font: italic 600 19px Georgia, serif; color: #dfe3e8;" },
+        "grille": { "bg": "repeating-linear-gradient(45deg, #b9bec6 0 1.5px, #7d838d 1.5px 3px, #d8dce2 3px 4.5px), #a9aeb6", "border": "2px solid #dfe3e8" },
+        "grillePos": "bottom"
+      }
+    },
+    "jtm45": {
+      "name": "Marshall JTM-45",
+      "models": [10],
+      "app": { "bg": "#16130c", "panel": "#211c11", "panel2": "#2b2416", "border": "#453a22", "accent": "#c9a95c", "accent2": "#7fb069", "text": "#eae3d2", "dim": "#9c9077" },
+      "face": {
+        "background": "linear-gradient(180deg, #d9bd74, #b6923f 50%, #96742c)",
+        "boxShadow": "0 4px 18px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.5)",
+        "labelColor": "#3a2d12", "numColor": "#4a3a18",
+        "knob": { "bg": "radial-gradient(circle at 38% 30%, #f2e8cd, #d4c294 55%, #9c854f)", "border": "1px solid #6b5a2e", "ptr": "#3a2d12" },
+        "logo": { "text": "Marshall", "css": "font: italic 700 21px Georgia, serif; color: #2e2410;" },
+        "jewel": "width: 13px; height: 13px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ff9a90, #c0392b 60%, #7a1408); box-shadow: 0 0 9px rgba(220,60,40,0.8);"
+      }
+    },
+    "plexi": {
+      "name": "Marshall Plexi",
+      "models": [11, 29],
+      "app": { "bg": "#16130c", "panel": "#211c11", "panel2": "#2b2416", "border": "#453a22", "accent": "#d4af5a", "accent2": "#7fb069", "text": "#eae3d2", "dim": "#9c9077" },
+      "face": {
+        "background": "linear-gradient(170deg, #e8cd7d 0%, #c8a248 35%, #a8842e 60%, #c9a95c 100%)",
+        "boxShadow": "0 4px 18px rgba(0,0,0,0.5), inset 0 2px 3px rgba(255,255,255,0.55), inset 0 -2px 3px rgba(60,40,0,0.4)",
+        "labelColor": "#33260c", "numColor": "#43320f",
+        "knob": { "bg": "radial-gradient(circle at 50% 32%, #3a3a3a, #141414 70%)", "border": "2px solid #c8a248", "ptr": "#e8cd7d" },
+        "logo": { "text": "Marshall", "css": "font: italic 700 21px Georgia, serif; color: #241a06;" },
+        "jewel": "width: 13px; height: 13px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ff9a90, #c0392b 60%, #7a1408); box-shadow: 0 0 9px rgba(220,60,40,0.8);"
+      }
+    },
+    "jcm800": {
+      "name": "Marshall JCM-800",
+      "models": [12],
+      "app": { "bg": "#151209", "panel": "#201b0e", "panel2": "#2a2313", "border": "#453a1e", "accent": "#e3c164", "accent2": "#7fb069", "text": "#ece5d0", "dim": "#a09270" },
+      "face": {
+        "background": "repeating-linear-gradient(90deg, #c2a14e 0 1px, #ab8b3a 1px 2px, #bfa04c 2px 3px), linear-gradient(180deg, #c8a850, #a8883a)",
+        "boxShadow": "0 4px 18px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.35)",
+        "labelColor": "#241c08", "numColor": "#382c0c",
+        "knob": { "bg": "radial-gradient(circle at 50% 32%, #3a3a3a, #141414 70%)", "border": "1px solid #000", "ptr": "#f0ead6" },
+        "logo": { "text": "JCM 800", "css": "font: italic 700 20px Georgia, serif; color: #ffffff; text-shadow: 0 1px 1px rgba(0,0,0,0.4);" },
+        "jewel": "width: 13px; height: 13px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ff9a90, #c0392b 60%, #7a1408); box-shadow: 0 0 9px rgba(220,60,40,0.8);"
+      }
+    },
+    "vox": {
+      "name": "Vox AC30 / AC15",
+      "models": [9, 19, 20],
+      "app": { "bg": "#181010", "panel": "#231616", "panel2": "#2d1c1c", "border": "#4a2e28", "accent": "#d4af5a", "accent2": "#7fb069", "text": "#eadfd2", "dim": "#a18b7e" },
+      "face": {
+        "background": "linear-gradient(180deg, #8f2b26, #6e1e1a 60%, #5a1714)",
+        "boxShadow": "0 4px 18px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,200,180,0.3)",
+        "labelColor": "#f3d8c8", "numColor": "#d8b4a0",
+        "knob": { "bg": "radial-gradient(circle at 50% 32%, #2e2e30, #101012 70%)", "border": "1px solid #000", "ptr": "#e8e4d8" },
+        "logo": { "text": "VOX", "css": "font: italic 700 22px Georgia, serif; color: #f3e3c8;" },
+        "grille": { "bg": "repeating-linear-gradient(45deg, rgba(212,175,90,0.75) 0 2px, transparent 2px 9px), repeating-linear-gradient(-45deg, rgba(212,175,90,0.75) 0 2px, transparent 2px 9px), #4a1f22", "border": "2px solid #b89a54" },
+        "grillePos": "bottom"
+      }
+    },
+    "rectifier": {
+      "name": "Mesa Dual Rectifier",
+      "models": [13, 26],
+      "app": { "bg": "#101214", "panel": "#191c1f", "panel2": "#23262a", "border": "#373b40", "accent": "#aeb6bd", "accent2": "#7fb069", "text": "#e4e7ea", "dim": "#8e959c" },
+      "face": {
+        "background": "repeating-linear-gradient(135deg, rgba(255,255,255,0.4) 0 1.5px, transparent 1.5px 11px), repeating-linear-gradient(45deg, rgba(0,0,0,0.3) 0 1.5px, transparent 1.5px 11px), linear-gradient(180deg, #b3bac1, #8d949c)",
+        "boxShadow": "0 4px 18px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.6)",
+        "labelColor": "#24262a", "numColor": "#33363c",
+        "knob": { "bg": "radial-gradient(circle at 50% 32%, #33353a, #101014 70%)", "border": "1px solid #000", "ptr": "#e6e8ec" },
+        "logo": { "text": "DUAL RECTIFIER", "css": "font: 700 14px 'Arial Narrow', sans-serif; color: #1c1e21; letter-spacing: 0.06em;" },
+        "jewel": "width: 13px; height: 13px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ff9a90, #c0392b 60%, #7a1408); box-shadow: 0 0 9px rgba(220,60,40,0.8);"
+      }
+    },
+    "mark2c": {
+      "name": "Mesa Mark IIc+",
+      "models": [24, 25],
+      "app": { "bg": "#141210", "panel": "#1f1c17", "panel2": "#29251e", "border": "#403a2e", "accent": "#c9a86a", "accent2": "#7fb069", "text": "#e8e2d4", "dim": "#9c927e" },
+      "face": {
+        "background": "#101010",
+        "border": "1px solid #4a4d52",
+        "boxShadow": "0 4px 18px rgba(0,0,0,0.5), inset 0 0 0 1px #26282c",
+        "labelColor": "#b8bcc2", "numColor": "#8f959c",
+        "knob": { "bg": "radial-gradient(circle at 50% 32%, #2e3033, #101012 70%)", "border": "1px solid #000", "ptr": "#d8dce0" },
+        "logo": { "text": "Boogie", "css": "font: italic 600 19px Georgia, serif; color: #d8dce0;" },
+        "grille": { "bg": "repeating-linear-gradient(90deg, #c9a86a 0 5px, #8a6a3c 5px 6px, #b8945a 6px 11px, #7a5c34 11px 12px), repeating-linear-gradient(0deg, rgba(60,40,15,0.45) 0 2px, transparent 2px 7px)", "border": "2px solid #8a6d42" },
+        "grillePos": "bottom"
+      }
+    },
+    "x88r": {
+      "name": "Soldano X88R",
+      "models": [14],
+      "app": { "bg": "#13101a", "panel": "#1d1727", "panel2": "#261e33", "border": "#3d3252", "accent": "#9d74d4", "accent2": "#7fb069", "text": "#e8e2f2", "dim": "#9a8fae" },
+      "face": {
+        "background": "repeating-linear-gradient(90deg, rgba(255,255,255,0.14) 0 1px, transparent 1px 3px), linear-gradient(180deg, #7a4fb2 0%, #5b3390 45%, #472670 100%)",
+        "boxShadow": "0 4px 18px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.35)",
+        "labelColor": "#efe6ff", "numColor": "#cdbde8",
+        "knob": { "bg": "radial-gradient(circle at 35% 28%, #ffffff, #c8ccd4 40%, #7d828c 75%, #4a4e56)", "border": "1px solid #2e3036", "ptr": "#24262c" },
+        "logo": { "text": "soldano x88r", "css": "font: 700 14px 'Eurostile', 'Michroma', sans-serif; color: #ffffff; letter-spacing: 0.1em; font-stretch: expanded;" }
+      }
+    },
+    "slo": {
+      "name": "Soldano SLO-100",
+      "models": [27],
+      "app": { "bg": "#101214", "panel": "#191c1f", "panel2": "#23262a", "border": "#373b40", "accent": "#6f9fd8", "accent2": "#7fb069", "text": "#e4e7ea", "dim": "#8e959c" },
+      "face": {
+        "background": "repeating-linear-gradient(90deg, rgba(255,255,255,0.1) 0 1px, transparent 1px 3px), linear-gradient(180deg, #c4c9cf, #9ba1a9)",
+        "boxShadow": "0 4px 18px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.5)",
+        "labelColor": "#1e2024", "numColor": "#2e3138",
+        "knob": { "bg": "repeating-conic-gradient(rgba(255,255,255,0.18) 0deg 4deg, rgba(0,0,0,0.06) 4deg 8deg), radial-gradient(circle at 42% 32%, #d4d9df, #a8aeb6 55%, #7d838c)", "border": "1px solid #5c6068", "ptr": "#1e2024" },
+        "logo": { "text": "soldano", "css": "font: 700 15px 'Eurostile', 'Michroma', sans-serif; color: #1e2024; letter-spacing: 0.08em; font-stretch: expanded;" },
+        "jewel": "width: 14px; height: 14px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #9ec8ff, #2a6bd7 55%, #0a2f7a); box-shadow: 0 0 11px rgba(70,130,240,0.9);",
+        "grille": { "bg": "repeating-linear-gradient(45deg, rgba(150,155,165,0.35) 0 1.5px, transparent 1.5px 8px), repeating-linear-gradient(-45deg, rgba(150,155,165,0.35) 0 1.5px, transparent 1.5px 8px), #17181c", "border": "1px solid #33363c" },
+        "grillePos": "top"
+      }
+    },
+    "matchless": {
+      "name": "Matchless Chieftain",
+      "models": [8],
+      "app": { "bg": "#12110d", "panel": "#1d1b15", "panel2": "#27241c", "border": "#3e392c", "accent": "#e6d9ae", "accent2": "#7fb069", "text": "#eae4d4", "dim": "#9d947e" },
+      "face": {
+        "background": "repeating-linear-gradient(0deg, #191919 0 3px, #101010 3px 6px)",
+        "boxShadow": "0 4px 18px rgba(0,0,0,0.5)",
+        "labelColor": "#b8ae90", "numColor": "#948b70",
+        "knob": { "bg": "radial-gradient(circle at 38% 30%, #f5ecd4, #d9c9a2 55%, #a08654)", "border": "1px solid #6b5330", "ptr": "#4a3416" },
+        "logo": { "text": "Matchless", "css": "font: italic 700 21px Georgia, serif; color: #ece2c6;" },
+        "grille": { "bg": "linear-gradient(180deg, #fdf6dd, #efe3b8)", "border": "1px solid #d8c890", "boxShadow": "0 0 18px rgba(250,238,190,0.55), inset 0 0 8px rgba(255,255,255,0.8)" },
+        "grillePos": "bottom"
+      }
+    },
+    "jc120": {
+      "name": "Roland JC-120",
+      "models": [16],
+      "app": { "bg": "#101216", "panel": "#191c22", "panel2": "#22262e", "border": "#363b46", "accent": "#4f7ce0", "accent2": "#7fb069", "text": "#e3e6ec", "dim": "#8d939f" },
+      "face": {
+        "background": "linear-gradient(180deg, #1a1c20, #131519)",
+        "boxShadow": "0 4px 18px rgba(0,0,0,0.5), inset 0 1px 0 #2e3138",
+        "labelColor": "#b8bdc6", "numColor": "#8f959f",
+        "knob": { "bg": "radial-gradient(circle at 50% 32%, #2e3138, #12141a 70%)", "border": "1px solid #3c4048", "ptr": "#d8dce2" },
+        "logo": { "text": "JC-120", "css": "font: 700 12px 'Arial Narrow', sans-serif; color: #ffffff; letter-spacing: 0.06em; background: #2a5bd7; padding: 4px 10px; border-radius: 2px;" },
+        "grille": { "bg": "repeating-linear-gradient(90deg, #c9ced4 0 2px, #8f959d 2px 4px)", "border": "1px solid #4a4e55" },
+        "grillePos": "bottom"
+      }
+    },
+    "dumble": {
+      "name": "Dumble Overdrive Special",
+      "models": [17, 18],
+      "app": { "bg": "#141310", "panel": "#1f1d18", "panel2": "#292620", "border": "#403c30", "accent": "#b09a6a", "accent2": "#7fb069", "text": "#e8e2d2", "dim": "#9c937e" },
+      "face": {
+        "background": "linear-gradient(180deg, #1d1d1b, #151513)",
+        "boxShadow": "0 4px 18px rgba(0,0,0,0.5), inset 0 1px 0 #2a2a28",
+        "labelColor": "#8f897a", "numColor": "#736e60",
+        "knob": { "bg": "radial-gradient(circle at 50% 32%, #2c2c2a, #121210 70%)", "border": "1px solid #000", "ptr": "#d8d2c2" },
+        "logo": { "text": "Overdrive Special", "css": "font: italic 700 16px 'Cooper Black', 'Cooper Std', 'Cooper BT', Georgia, serif; color: #c8b088; letter-spacing: 0.04em;" },
+        "jewel": "width: 11px; height: 11px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ff9a90, #c0392b 60%, #7a1408); box-shadow: 0 0 7px rgba(220,60,40,0.7);"
+      }
+    },
+    "budda": {
+      "name": "Budda Twinmaster",
+      "models": [23],
+      "app": { "bg": "#171022", "panel": "#211934", "panel2": "#2b2140", "border": "#443463", "accent": "#a678dd", "accent2": "#7fb069", "text": "#eae4f4", "dim": "#a195b6" },
+      "face": {
+        "background": "repeating-linear-gradient(90deg, rgba(255,255,255,0.16) 0 1px, transparent 1px 3px), linear-gradient(170deg, #8a5cc4 0%, #6a3f9e 45%, #533080 100%)",
+        "boxShadow": "0 4px 18px rgba(0,0,0,0.5), inset 0 1px 2px rgba(255,255,255,0.45)",
+        "labelColor": "#e6dcf8", "numColor": "#c4b4e2",
+        "knob": { "bg": "radial-gradient(circle at 50% 32%, #2c2c2e, #101012 70%)", "border": "1px solid #000", "ptr": "#e6dcf8" },
+        "logo": { "text": "Budda", "css": "font: italic 700 21px Georgia, serif; color: #f3edff;" },
+        "jewel": "width: 18px; height: 30px; border-radius: 9px; background: radial-gradient(circle at 50% 30%, #ffc266, #ff8c1a 55%, #b35400); box-shadow: 0 0 16px rgba(255,150,40,0.95), inset 0 1px 2px rgba(255,255,255,0.6);"
+      }
+    },
+    "fuzzface": {
+      "name": "Arbiter Fuzz Face",
+      "models": [15],
+      "app": { "bg": "#10141c", "panel": "#181f2c", "panel2": "#212938", "border": "#354056", "accent": "#cf6a5a", "accent2": "#7fb069", "text": "#e3e7ee", "dim": "#8e97a6" },
+      "face": {
+        "background": "radial-gradient(circle at 30% 25%, #5a7ab2, #3d5a8a 45%, #2a3f66 80%)",
+        "boxShadow": "0 4px 18px rgba(0,0,0,0.5), inset 0 2px 6px rgba(255,255,255,0.25)",
+        "labelColor": "#d8dce2", "numColor": "#b0b8c4",
+        "knob": { "bg": "radial-gradient(circle at 40% 30%, #3a3a3a, #111)", "border": "1px solid #000", "ptr": "#d8dce2" },
+        "logo": { "text": "Fuzz Face", "css": "font: italic 700 20px Georgia, serif; color: #e8ecf2;" }
+      }
+    }
+  }
+}

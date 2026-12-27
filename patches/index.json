@@ -1,0 +1,29 @@
+{
+  "comment": "Manifest for the patch library — static hosting has no directory listing, so keep this updated when patches are added.",
+  "patches": [
+    {
+      "file": "afd-slash.json",
+      "title": "AFD Slash",
+      "name": "AFD SLASH SIR#39",
+      "author": "flextone-ii project",
+      "date": "2026-07-17",
+      "summary": "Slash, Appetite for Destruction — modded S.I.R. Super Lead via Brit Hi Gain + Greenback 4x12. Mids forward, less gain than you'd think."
+    },
+    {
+      "file": "jwin-elliot-easton.json",
+      "title": "Elliot Easton — Just What I Needed",
+      "name": "JUST WHAT I NEED",
+      "author": "flextone-ii project",
+      "date": "2026-07-18",
+      "summary": "The Cars '78 lead — Brit Classic crunch with subtle Chorus 2 standing in for varispeed double-tracking; big triple-mic'd room via A.I.R."
+    },
+    {
+      "file": "jwin-ocasek-rhythm.json",
+      "title": "Ric Ocasek — JWIN Rhythm",
+      "name": "OCASEK RHYTHM 78",
+      "author": "flextone-ii project",
+      "date": "2026-07-18",
+      "summary": "Dry, bright, mid-present palm-mute chug — Tweed Blues barely driven; the grit is pick attack, not gain."
+    }
+  ]
+}
