@@ -423,6 +423,8 @@ async function initMIDI() {
       if (id === connId) return;
       connId = id;
       storedFresh = false;
+      rx.syx = rx.msg = null;
+      if (midiIn && midiIn.open) Promise.resolve(midiIn.open()).catch(() => {});  // not every implementation opens it implicitly
       setMuted(false);
       selSeq++;                      // anything in flight belongs to the old connection
       setState('unsynced');
@@ -451,8 +453,44 @@ async function initMIDI() {
 }
 
 let ownPC = { prog: -1, at: 0 };
-function onMIDIMessage(msg) {
-  const [st, d1, d2] = msg.data;
+// Chrome delivers one complete message per event. Other Web MIDI
+// implementations may split sysex across events or pack several messages into
+// one, so treat the input as a byte stream and cut it into messages here.
+const rx = { events: 0, bytes: 0, syx: null, pieces: 0, msg: null };
+function onMIDIMessage(e) {
+  rx.events++;
+  rx.bytes += e.data.length;
+  if (rx.syx) rx.pieces++;
+  for (const b of e.data) {
+    if (b >= 0xF8) continue;                       // realtime: may appear anywhere
+    if (rx.syx) {
+      if (b < 0x80 || b === 0xF7) {
+        rx.syx.push(b);
+        if (b === 0xF7) {
+          if (rx.pieces > 1) log('in', `(sysex arrived in ${rx.pieces} pieces)`);
+          const whole = Uint8Array.from(rx.syx);
+          rx.syx = null;
+          handleSysex(whole);
+        }
+        continue;
+      }
+      log('in', `Incomplete sysex dropped after ${rx.syx.length} bytes`);
+      rx.syx = null;
+    }
+    if (b === 0xF0) { rx.syx = [b]; rx.pieces = 1; rx.msg = null; continue; }
+    if (b >= 0xF0) { rx.msg = null; continue; }    // system common: unused here
+    if (b >= 0x80) { rx.msg = [b]; continue; }
+    if (!rx.msg) continue;
+    rx.msg.push(b);
+    const need = (rx.msg[0] & 0xE0) === 0xC0 ? 2 : 3;  // PC and channel pressure are 2 bytes
+    if (rx.msg.length === need) {
+      const whole = rx.msg;
+      rx.msg = [whole[0]];                         // running status
+      onChannelMessage(whole);
+    }
+  }
+}
+function onChannelMessage([st, d1, d2]) {
   if ((st & 0xF0) === 0xB0) {
     const key = ccIndex[d1];
     log('in', `CC ${d1} = ${d2}${key ? `  (${MAP.cc[key].label})` : ''}`);
@@ -463,8 +501,6 @@ function onMIDIMessage(msg) {
     if (d1 === ownPC.prog && performance.now() - ownPC.at < 1000) return;  // echo of ours
     if (d1 === 37) { muteKnown = true; setMuted(true); renderNow(); }
     else if (d1 <= 36) onProgram(d1);
-  } else if (st === 0xF0) {
-    handleSysex(msg.data);
   }
 }
 
@@ -529,9 +565,14 @@ function requestDumpNow(kind, timeoutMs, probe) {
   return new Promise((resolve, reject) => {
     if (!midiOut) return reject(new Error('no MIDI output selected'));
     if (!sysexOK) return reject(new Error('sysex permission denied — reload and allow MIDI with sysex'));
+    const e0 = rx.events, b0 = rx.bytes;
     sysexWaiter = {
       kind, resolve,
-      timer: setTimeout(() => { sysexWaiter = null; reject(Object.assign(new Error('timed out'), { timeout: true })); }, timeoutMs),
+      timer: setTimeout(() => {
+        sysexWaiter = null;
+        if (!probe) log('in', `No usable reply. Since the request: ${rx.events - e0} MIDI events, ${rx.bytes - b0} bytes${rx.syx ? `, unfinished sysex of ${rx.syx.length} bytes` : ''}`);
+        reject(Object.assign(new Error('timed out'), { timeout: true }));
+      }, timeoutMs),
     };
     const type = kind === 'edit buffer dump' ? 0x01 : 0x02;
     midiOut.send([...SYX_HEADER, 0x00, type, 0xF7]);
