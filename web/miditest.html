@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MIDI input test</title>
+<style>
+  body { margin: 0; padding: 1rem; background: #17150f; color: #e8e2d5; font: 15px/1.45 -apple-system, sans-serif; }
+  h1 { font-size: 1.1rem; margin: 0 0 0.4rem; } p { margin: 0.3rem 0; }
+  button { font: inherit; min-height: 44px; padding: 0 1rem; margin: 0.4rem 0.4rem 0.4rem 0; }
+  table { border-collapse: collapse; margin: 0.5rem 0; } td, th { border: 1px solid #4a4436; padding: 0.25rem 0.5rem; text-align: left; font-size: 13px; }
+  pre { font: 12px/1.4 ui-monospace, monospace; white-space: pre-wrap; margin: 0.4rem 0; }
+  .hit { background: #37572b; }
+</style>
+</head>
+<body>
+<h1>MIDI input test</h1>
+<p>1. Turn a knob on the amp. 2. Tap both buttons. 3. Screenshot this page. Nothing here changes the amp.</p>
+<button id="ask">Ask the amp to identify itself</button>
+<button id="reattach">Listen again, the way the app does</button>
+<table><thead><tr><th>Input</th><th>onmidimessage</th><th>addEventListener</th><th>after "listen again"</th></tr></thead><tbody id="ins"></tbody></table>
+<pre id="info"></pre>
+<pre id="log"></pre>
+<script>
+const $ = (s) => document.querySelector(s);
+const info = (t) => $('#info').textContent += t + '\n';
+const lines = [];
+const log = (t) => { lines.unshift(t); lines.length = Math.min(lines.length, 14); $('#log').textContent = lines.join('\n'); };
+const hex = (d) => { try { return [...d].slice(0, 20).map((b) => b.toString(16).padStart(2, '0')).join(' '); } catch (e) { return `unreadable data: ${typeof d}`; } };
+addEventListener('error', (e) => log(`PAGE ERROR ${e.message}`));
+addEventListener('unhandledrejection', (e) => log(`PAGE ERROR ${e.reason}`));
+(async () => {
+  info(navigator.userAgent);
+  if (!navigator.requestMIDIAccess) { info('No Web MIDI here.'); return; }
+  let access, sysex = true;
+  try { access = await navigator.requestMIDIAccess({ sysex: true }); }
+  catch (e) { sysex = false; info(`sysex request refused: ${e}`); access = await navigator.requestMIDIAccess(); }
+  info(`access ok, sysex asked: ${sysex}, access.sysexEnabled: ${access.sysexEnabled}`);
+  const ins = [...access.inputs.values()], outs = [...access.outputs.values()];
+  const show = (p) => `"${p.name}" id=${JSON.stringify(p.id)} ${p.state}/${p.connection} listener:${typeof p.addEventListener} open:${typeof p.open}`;
+  ins.forEach((p, i) => info(`IN ${i}: ${show(p)} same object: ${access.inputs.get(p.id) === p}`));
+  outs.forEach((p, i) => info(`OUT ${i}: ${show(p)}`));
+  const cells = ins.map((p) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = '<td></td><td>0</td><td>0</td><td>0</td>';
+    tr.firstChild.textContent = p.name;
+    $('#ins').appendChild(tr);
+    return [...tr.children];
+  });
+  const hit = (i, col, how) => (e) => {
+    const c = cells[i][col];
+    c.textContent = +c.textContent + 1;
+    c.className = 'hit';
+    log(`IN ${i} ${how}: ${e.data ? `${e.data.length} bytes: ${hex(e.data)}` : 'event without data'}`);
+  };
+  ins.forEach((p, i) => {
+    p.onmidimessage = hit(i, 1, 'onmidimessage');
+    if (p.addEventListener) p.addEventListener('midimessage', hit(i, 2, 'addEventListener'));
+  });
+  access.onstatechange = (e) => log(`statechange ${e.port ? `${e.port.type} ${e.port.name} ${e.port.state}/${e.port.connection}` : ''}`);
+  $('#ask').onclick = () => outs.forEach((o, i) => {
+    try { o.send([0xF0, 0x7E, 0x7F, 0x06, 0x01, 0xF7]); log(`sent to OUT ${i}`); }
+    catch (e) { log(`OUT ${i} send failed: ${e}`); }
+  });
+  $('#reattach').onclick = () => {
+    access.inputs.forEach((p) => p.onmidimessage = null);
+    ins.forEach((p, i) => access.inputs.get(p.id).onmidimessage = hit(i, 3, 'listen again'));
+    log('listening again: now turn a knob');
+  };
+})().catch((e) => log(`FAILED ${e}`));
+</script>
+</body>
+</html>

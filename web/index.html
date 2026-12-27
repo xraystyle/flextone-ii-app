@@ -430,21 +430,33 @@ async function initMIDI() {
       setState('unsynced');
       if (id && sysexOK) setTimeout(() => { if (connId === id) syncFromAmp(true); }, 400);
     };
-    const fill = (sel, ports) => {   // rebuild the list but keep the user's choice
+    // Virtual ports (MIDIWeb's own, iOS network sessions, macOS IAC) can be listed
+    // ahead of the real interface. Prefer the user's last choice, then a real
+    // device that has both an input and an output.
+    const VIRTUAL = /midiweb|session|network|virtual|\biac\b/i;
+    const bestPort = (ports, others, saved) => ports.find((p) => p.name === saved)
+      || ports.find((p) => !VIRTUAL.test(p.name) && others.some((o) => o.name === p.name))
+      || ports.find((p) => !VIRTUAL.test(p.name)) || ports[0];
+    const fill = (sel, ports, others) => {
       const cur = sel.value;
       sel.replaceChildren(...(ports.length ? ports.map((p) => new Option(p.name, p.id)) : [new Option('none', '')]));
-      if (ports.some((p) => p.id === cur)) sel.value = cur;
+      const best = bestPort(ports, others, localStorage.getItem(`ft2.${sel.id}`));
+      const same = ports.find((p) => p.id === cur && p.name === best.name);  // two alike: stay put
+      if (best) sel.value = (same || best).id;
     };
     const refresh = () => {
       const outs = [...access.outputs.values()], ins = [...access.inputs.values()];
-      fill($('#midiOut'), outs);
-      fill($('#midiIn'), ins);
+      fill($('#midiOut'), outs, ins);
+      fill($('#midiIn'), ins, outs);
       connect();
       if (!outs.length || !ins.length) setConn('err', 'No MIDI', 'No MIDI interface found. Plug it in and it will be picked up automatically.');
       else if (!sysexOK) setConn('err', 'Limited', 'Sysex permission was denied. Knobs and channel switching work; patch names, loading, sending and backup do not. Allow MIDI for this site and reload.');
       else setConn('ok', 'MIDI ready', 'Interface found. Knob moves on the amp are mirrored here.');
     };
-    $('#midiOut').onchange = $('#midiIn').onchange = connect;
+    $('#midiOut').onchange = $('#midiIn').onchange = (e) => {
+      localStorage.setItem(`ft2.${e.target.id}`, e.target.selectedOptions[0].textContent);
+      connect();
+    };
     access.onstatechange = refresh;
     refresh();
   } catch (e) {
