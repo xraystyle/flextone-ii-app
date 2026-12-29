@@ -5,6 +5,12 @@ Flextone II guitar amp.
 
 **[Open the app](https://xraystyle.github.io/flextone-ii-app/)**
 
+<p>
+  <img src="screenshots/plexi.png" width="32%" alt="Amp tab with the Marshall Plexi model selected and a gold panel">
+  <img src="screenshots/soldano.png" width="32%" alt="Amp tab with the Soldano X88R model selected and a purple panel">
+  <img src="screenshots/ac30.png" width="32%" alt="Amp tab with the Vox AC30 model selected and a red panel">
+</p>
+
 - **Amp**: every parameter, including the ones with no front-panel control,
   mirrored live with the amp's own knobs
 - **Channels**: all 36 patches by name; click one to switch
@@ -61,9 +67,14 @@ python3 -m http.server
 
 Then open http://localhost:8000/.
 
+`web/index.html` carries its own copy of the files in `data/` and `patches/` so
+that it works offline. To have it read your edited files instead, delete the
+`window.BUNDLED` script near the top.
+
 ## Support
 
 If it's useful to you, you can [buy me a coffee](https://ko-fi.com/xraystyle).
 
 Unofficial, and not affiliated with or endorsed by Line 6. Product names belong
-to their owners. Released under the [MIT License](LICENSE).
+to their owners. Released under the [MIT License](LICENSE),
+except the Michroma font, which has [its own](web/michroma-OFL.txt).
