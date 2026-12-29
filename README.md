@@ -11,6 +11,8 @@ Flextone II guitar amp.
   <img src="screenshots/ac30.png" width="32%" alt="Amp tab with the Vox AC30 model selected and a red panel">
 </p>
 
+*Screenshots taken on an iPad in the MIDIWeb Browser app.*
+
 - **Amp**: every parameter, including the ones with no front-panel control,
   mirrored live with the amp's own knobs
 - **Channels**: all 36 patches by name; click one to switch
